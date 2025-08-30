@@ -1,0 +1,2058 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tanganyika Souvenirs — Shop</title>
+  <style>
+    :root{
+      --bg:#0b0b0b; --panel:#0f1112; --muted:#bdb6ac; --gold:#d4af37; --card:#121212;
+      --radius:14px; --gap:16px; --maxw:1200px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;color:var(--muted);background:var(--bg);-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    .container{max-width:var(--maxw);margin:28px auto;padding:20px}
+
+    /* Header */
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px}
+    .logo{font-family:'Playfair Display',serif;color:var(--gold);font-size:22px;font-weight:700}
+    .nav{display:flex;gap:12px;align-items:center}
+    .btn{background:transparent;border:1px solid rgba(212,175,55,0.14);padding:10px 14px;border-radius:10px;cursor:pointer;color:var(--gold);transition:transform .12s ease}
+    .btn:hover{transform:translateY(-2px)}
+    .header-search{flex:1;min-width:220px}
+    .header-search input{width:100%;background:transparent;border:1px solid rgba(255,255,255,0.08);padding:10px;border-radius:10px;color:var(--muted)}
+
+    /* Landing overlay */
+    .overlay{position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,2,2,0.96),rgba(8,8,8,0.96));display:flex;align-items:center;justify-content:center;z-index:200;transition:opacity .26s ease}
+    .overlay.hidden{display:none;opacity:0;pointer-events:none}
+    .overlay-card{width:min(980px,94%);background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.01));border-radius:18px;padding:28px;text-align:center;box-shadow:0 20px 80px rgba(0,0,0,0.7)}
+    .brand{margin:0;font-size:30px;color:var(--gold)}
+    .muted{color:var(--muted);margin-top:8px}
+    .lang-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:20px}
+    .lang{padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));cursor:pointer;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .lang:hover{transform:translateY(-6px);box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+    .ernest{margin-top:18px;background:transparent;padding:14px;border-radius:10px;text-align:left}
+    .typing{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', monospace;display:inline-block;color:var(--muted)}
+
+    /* Layout */
+    .shop{display:grid;grid-template-columns:280px 1fr;gap:18px;margin-top:18px}
+    .sidebar{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.06)}
+    .boxes{display:flex;flex-direction:column;gap:10px}
+    .box-item{padding:12px;border-radius:10px;cursor:pointer;border:1px solid transparent; text-align:left}
+    .box-item.active{box-shadow:0 10px 30px rgba(0,0,0,0.6);border:1px solid rgba(212,175,55,0.22);background:linear-gradient(90deg, rgba(212,175,55,0.02), transparent)}
+
+    .products{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.06)}
+    .product-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .line-price{font-weight:800;color:var(--gold);font-size:18px}
+    .line-desc{color:var(--muted);font-size:13px}
+    .line-filters{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    .line{padding:8px 12px;border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .line.active{background:linear-gradient(90deg, rgba(212,175,55,0.1), transparent);color:var(--gold);font-weight:700}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .product{background:#0f1213;padding:12px;border-radius:12px;text-align:left;border:1px solid rgba(255,255,255,0.06);transition:transform .12s ease}
+    .product:hover{transform:translateY(-2px)}
+    .product img{width:100%;height:160px;object-fit:cover;border-radius:10px}
+    .meta{margin-top:10px}
+    .prod-name{font-weight:700;color:#fff}
+    .prod-desc{color:var(--muted);font-size:13px;margin-top:6px}
+
+    .guide{margin-bottom:18px;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(212,175,55,0.02), rgba(255,255,255,0.01));border:1px solid rgba(212,175,55,0.12)}
+    .guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+    .guide-card{background:#0f1213;padding:12px;border-radius:10px;text-align:left;border:1px solid rgba(255,255,255,0.04)}
+    .guide-card.active{border:1px solid rgba(212,175,55,0.22)}
+
+    /* Cart */
+    .cart{position:fixed;right:18px;bottom:18px;background:linear-gradient(180deg,#111,#0b0b0b);padding:12px;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.6);border:1px solid rgba(212,175,55,0.22);min-width:320px;z-index:150}
+    .cart.hidden{display:none}
+    .cart-head{font-weight:700;color:var(--gold)}
+    .cart-items{margin-top:8px;max-height:300px;overflow:auto}
+    .cart-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+    .cart-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+
+    /* Modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:200;background:rgba(0,0,0,.55)}
+    .modal.open{display:flex}
+    .modal-card{width:min(900px,95%);background:#0b0b0b;padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.06)}
+
+/* small */
+    input,select,textarea{background:transparent;border:1px solid rgba(255,255,255,0.1);padding:10px;border-radius:8px;color:var(--muted);width:100%}
+    footer{margin-top:28px;color:var(--muted);font-size:14px;text-align:center}
+    .hint{font-size:13px;color:var(--muted)}
+
+    .bar{margin-top:22px;display:flex;gap:12px;align-items:center}
+    .grow{flex:1}
+
+    @media(max-width:980px){
+      .lang-grid{grid-template-columns:repeat(3,1fr)}
+      .shop{grid-template-columns:1fr}
+      .overlay-card{padding:18px}
+      .header-search{order:3;width:100%}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Landing / Language -->
+  <div class="overlay" id="landing" role="dialog" aria-modal="true" aria-hidden="false">
+    <div class="overlay-card" role="document">
+      <h1 class="brand" id="brandTitle">Tanganyika Souvenirs</h1>
+      <p class="muted" id="landingIntro">Limited edition souvenirs handcrafted in Tanzania. Chagua lugha / Choose language to continue.</p>
+
+      <div class="lang-grid" id="langGrid" aria-label="Language selection">
+        <button class="lang" data-lang="en">English</button>
+        <button class="lang" data-lang="sw">Kiswahili</button>
+        <button class="lang" data-lang="it">Italiano</button>
+        <button class="lang" data-lang="es">Español</button>
+        <button class="lang" data-lang="sv">Svenska</button>
+        <button class="lang" data-lang="ja">日本語</button>
+        <button class="lang" data-lang="pl">Polski</button>
+        <button class="lang" data-lang="da">Dansk</button>
+        <button class="lang" data-lang="fr">Français</button>
+        <button class="lang" data-lang="pt">Português</button>
+        <button class="lang" data-lang="ar">العربية</button>
+        <button class="lang" data-lang="fi">Suomi</button>
+        <button class="lang" data-lang="de">Deutsch</button>
+      </div>
+
+      <div class="ernest" id="ernest">
+        <div><strong class="gold">Ernest:</strong> <span class="typing" id="typingText">I’m Ernest — I’ll ask 3 quick questions to suggest the perfect box.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" id="app" aria-hidden="true">
+    <header>
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0">
+        <div class="logo" id="logoText">Tanganyika Souvenirs</div>
+        <div class="header-search">
+          <input id="search" placeholder="Search products..." aria-label="Search products" />
+        </div>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <a id="whatsappBtn" class="btn" href="https://wa.me/255745780988" target="_blank" rel="noopener">WhatsApp Us</a>
+        <button class="btn" id="openQuiz" type="button">Talk to Your AI Companion Ernest</button>
+        <button class="btn" id="shopAnchor" type="button">Shop</button>
+        <!-- Change language button -->
+        <button class="btn" id="changeLangBtn" type="button">Change language</button>
+      </nav>
+    </header>
+
+    <main id="mainContent">
+      <!-- GUIDE will be injected here ABOVE the shop when language chosen -->
+      <section class="shop" id="shopSection" aria-live="polite">
+        <aside class="sidebar" aria-label="Boxes">
+          <h3 class="gold" id="boxesTitle">Boxes</h3>
+          <div class="boxes" id="boxList"></div>
+
+        </aside>
+
+        <section class="products" aria-label="Products">
+          <div class="product-top">
+            <div>
+              <div id="linePrice" class="line-price"></div>
+              <div id="linePriceDesc" class="line-desc hint"></div>
+            </div>
+            <div id="lineControls" style="display:flex;align-items:center;gap:8px">
+              <div id="lineFilters" class="line-filters" aria-label="Line filters"></div>
+              <!-- SINGLE Add-line button appears here -->
+              <button class="btn" id="addLineBtn" type="button">Add line to cart</button>
+            </div>
+          </div>
+
+          <div class="product-grid" id="productGrid"></div>
+        </section>
+      </section>
+
+      <div id="suggestionArea"></div>
+
+    </main>
+
+    <footer id="siteFooter">
+      Tanganyika Souvenirs2025 • All rights reserved
+    </footer>
+  </div>
+
+  <!-- Floating Cart -->
+  <div class="cart hidden" id="cartUI" role="region" aria-label="Shopping cart">
+    <div class="cart-head gold" id="cartHead">Cart</div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-actions">
+      <button class="btn" id="checkoutBtn" type="button">Checkout</button>
+      <button class="btn" id="clearCart" type="button">Clear</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script>
+  /******************************
+   * Tanganyika Souvenirs App - FULL translations included
+   ******************************/
+
+  const LANGS = ['en','sw','it','es','sv','ja','pl','da','fr','pt','ar','fi','de'];
+  const CURRENCY_SYMBOL = '$';
+
+  const UI = {
+    en: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — limited edition souvenirs handcrafted in Tanzania.', talkErnest:'Talk to Your AI Companion Ernest', shop:'Shop', addLine:'Add line to cart', view:'View', cart:'Cart', checkout:'Checkout', gift:'Gift a Stranger', orderPlaced:'Order placed', thanks:'Thank you', placeOrder:'Place order', cancel:'Cancel', total:'Total', languageSet:'Language set: ', added:'Added to cart', boxAdded:'Box added to cart', skip:'Skip', ernestIntro:"Hi — I’m Ernest, your AI companion. I’ll ask 3 quick questions and suggest the perfect box.", contact:'WhatsApp Us', boxesTitle:'Boxes', guideTitle:'Welcome — we sell souvenir boxes', guideIntro:'We package curated souvenir boxes organized into product lines. Pick a box, then select the line you like — then continue to shop.', chooseBox:'Choose a box', chooseLine:'Choose a line', goToShop:'Go to Shop', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Please choose a box and a line', footer:'Tanganyika Souvenirs2025 • All rights reserved', cartEmpty:'Cart is empty', searchPlaceholder:'Search products...', namePlaceholder:'Name', contactPlaceholder:'Phone or Email', recipientPlaceholder:"Recipient's name", changeLang:'Change language', linePriceDesc:'This price covers all items included in this line.' },
+    sw: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — vinyago vya toleo maalum, vimetengenezwa kwa mikono Tanzania.', talkErnest:'Zungumza na Ernest', shop:'Duka', addLine:'Ongeza line hii kwenye kikapu', view:'Tazama', cart:'Kikapu', checkout:'Malipo', gift:'Tuma zawadi', orderPlaced:'Oda imewekwa', thanks:'Asante', placeOrder:'Weka oda', cancel:'Ghairi', total:'Jumla', languageSet:'Lugha: ', added:'Imeongezwa kwenye kikapu', boxAdded:'Sanduku limeongezwa', skip:'Ruka', ernestIntro:"Hujambo — mimi ni Ernest, msaidizi wako wa AI. Nitajuliza maswali 3 mafupi kisha nitapendekeza sanduku linalofaa.", contact:'Wasiliana WhatsApp', boxesTitle:'Sanduku', guideTitle:'Karibu — tunauza sanduku za zawadi', guideIntro:'Tunapakia sanduku maalum za zawadi zilizochaguliwa kwa lines. Chagua sanduku, kisha chagua line — kisha endelea dukani.', chooseBox:'Chagua sanduku', chooseLine:'Chagua line', goToShop:'Endelea Dukanini', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Tafadhali chagua sanduku na line', footer:'Tanganyika Souvenirs2025 • Haki zote zimehifadhiwa', cartEmpty:'Kikapu kiko tupu', searchPlaceholder:'Tafuta bidhaa...', namePlaceholder:'Jina', contactPlaceholder:'Simu au Barua pepe', recipientPlaceholder:'Jina la mpokeaji', changeLang:'Badilisha lugha', linePriceDesc:'Bei hii ni kwa bidhaa zote ndani ya line hii.' },
+    it: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — edizioni limitate fatte a mano in Tanzania.', talkErnest:'Parla con Ernest', shop:'Negozio', addLine:'Aggiungi questa linea al carrello', view:'Visualizza', cart:'Carrello', checkout:'Pagamento', gift:'Regala a uno sconosciuto', orderPlaced:'Ordine effettuato', thanks:'Grazie', placeOrder:'Invia ordine', cancel:'Annulla', total:'Totale', languageSet:'Lingua impostata: ', added:'Aggiunto al carrello', boxAdded:'Scatola aggiunta al carrello', skip:'Salta', ernestIntro:"Ciao — sono Ernest, il tuo assistente AI. Farò 3 domande rapide e suggerirò la scatola perfetta.", contact:'Contattaci su WhatsApp', boxesTitle:'Scatole', guideTitle:'Benvenuto — vendiamo scatole souvenir', guideIntro:'Confezioniamo scatole regalo curate organizzate in linee di prodotto. Scegli una scatola, poi la linea — quindi continua lo shopping.', chooseBox:'Scegli una scatola', chooseLine:'Scegli una linea', goToShop:'Vai al Negozio', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Per favore scegli una scatola e una linea', footer:'Tanganyika Souvenirs2025 • Tutti i diritti riservati', cartEmpty:'Il carrello è vuoto', searchPlaceholder:'Cerca prodotti...', namePlaceholder:'Nome', contactPlaceholder:'Telefono o Email', recipientPlaceholder:'Nome destinatario', changeLang:'Cambia lingua', linePriceDesc:'Questo prezzo copre tutti gli articoli inclusi in questa linea.' },
+    es: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — ediciones limitadas hechas a mano en Tanzania.', talkErnest:'Habla con Ernest', shop:'Tienda', addLine:'Añadir esta línea al carrito', view:'Ver', cart:'Carrito', checkout:'Pagar', gift:'Regalar a un desconocido', orderPlaced:'Pedido realizado', thanks:'Gracias', placeOrder:'Realizar pedido', cancel:'Cancelar', total:'Total', languageSet:'Idioma establecido: ', added:'Añadido al carrito', boxAdded:'Caja añadida al carrito', skip:'Saltar', ernestIntro:"Hola — soy Ernest, tu asistente AI. Haré 3 preguntas rápidas y sugeriré la caja perfecta.", contact:'Contáctanos por WhatsApp', boxesTitle:'Cajas', guideTitle:'Bienvenido — vendemos cajas de recuerdos', guideIntro:'Empaquetamos cajas de recuerdos curadas organizadas por líneas de producto. Elige una caja, luego la línea que te guste — luego continúa comprando.', chooseBox:'Elige una caja', chooseLine:'Elige una línea', goToShop:'Ir a la Tienda', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Por favor elige una caja y una línea', footer:'Tanganyika Souvenirs2025 • Todos los derechos reservados', cartEmpty:'El carrito está vacío', searchPlaceholder:'Buscar productos...', namePlaceholder:'Nombre', contactPlaceholder:'Teléfono o Email', recipientPlaceholder:'Nombre del destinatario', changeLang:'Cambiar idioma', linePriceDesc:'Este precio cubre todos los artículos incluidos en esta línea.' },
+    sv: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — handgjorda begränsade upplagor från Tanzania.', talkErnest:'Prata med Ernest', shop:'Butik', addLine:'Lägg till den här linjen i kundvagnen', view:'Visa', cart:'Kundvagn', checkout:'Betala', gift:'Ge bort som gåva', orderPlaced:'Beställning lagd', thanks:'Tack', placeOrder:'Lägg beställning', cancel:'Avbryt', total:'Totalt', languageSet:'Språk valt: ', added:'Tillagd i kundvagnen', boxAdded:'Box tillagd i kundvagnen', skip:'Hoppa över', ernestIntro:"Hej — jag är Ernest, din AI-assistent. Jag kommer att ställa 3 snabba frågor och föreslå den perfekta lådan.", contact:'Kontakta oss på WhatsApp', boxesTitle:'Boxar', guideTitle:'Välkommen — vi säljer souvenirboxar', guideIntro:'Vi paketerar noggrant utvalda souvenirboxar organiserade i produktlinjer. Välj en box, välj sedan linjen du gillar — fortsätt sedan att handla.', chooseBox:'Välj en box', chooseLine:'Välj en linje', goToShop:'Gå till butiken', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Vänligen välj en box och en linje', footer:'Tanganyika Souvenirs2025 • Alla rättigheter förbehållna', cartEmpty:'Kundvagnen är tom', searchPlaceholder:'Sök produkter...', namePlaceholder:'Namn', contactPlaceholder:'Telefon eller e-post', recipientPlaceholder:'Mottagarens namn', changeLang:'Byt språk', linePriceDesc:'Detta pris täcker alla artiklar som ingår i denna linje.' },
+    ja: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — タンザニアの手作り限定品。', talkErnest:'アーネストと話す', shop:'ショップ', addLine:'このラインをカートに追加', view:'表示', cart:'カート', checkout:'チェックアウト', gift:'ギフトを送る', orderPlaced:'注文が完了しました', thanks:'ありがとうございます', placeOrder:'注文する', cancel:'キャンセル', total:'合計', languageSet:'設定された言語: ', added:'カートに追加されました', boxAdded:'ボックスをカートに追加しました', skip:'スキップ', ernestIntro:"こんにちは — 私はアーネスト、あなたのAIアシスタントです。3つの簡単な質問で最適なボックスを提案します。", contact:'WhatsAppで連絡', boxesTitle:'ボックス', guideTitle:'ようこそ — 当店はお土産ボックスを販売しています', guideIntro:'厳選したお土産ボックスをライン別にご用意しています。ボックスを選び、ラインを選択してショッピングを続けてください。', chooseBox:'ボックスを選択', chooseLine:'ラインを選択', goToShop:'ショップへ行く', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'ボックスとラインを選択してください', footer:'Tanganyika Souvenirs2025 • 無断転載禁止', cartEmpty:'カートは空です', searchPlaceholder:'商品を検索...', namePlaceholder:'名前', contactPlaceholder:'電話またはメール', recipientPlaceholder:'受取人の名前', changeLang:'言語を変更', linePriceDesc:'この価格は、このラインに含まれるすべてのアイテムをカバーします。' },
+    pl: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — limitowane edycje ręcznie wykonane w Tanzanii.', talkErnest:'Porozmawiaj z Ernestem', shop:'Sklep', addLine:'Dodaj tę linię do koszyka', view:'Zobacz', cart:'Koszyk', checkout:'Kasa', gift:'Podaruj nieznajomemu', orderPlaced:'Zamówienie złożone', thanks:'Dziękujemy', placeOrder:'Złóż zamówienie', cancel:'Anuluj', total:'Suma', languageSet:'Ustawiono język: ', added:'Dodano do koszyka', boxAdded:'Pudełko dodane do koszyka', skip:'Pomiń', ernestIntro:"Cześć — jestem Ernest, twój asystent AI. Zadzwonię 3 szybkie pytania i zasugeruję idealne pudełko.", contact:'Skontaktuj się przez WhatsApp', boxesTitle:'Pudełka', guideTitle:'Witamy — sprzedajemy pudełka z pamiątkami', guideIntro:'Pakujemy starannie dobrane pudełka z pamiątkami zorganizowane według linii produktowych. Wybierz pudełko, następnie linię — kontynuuj zakupy.', chooseBox:'Wybierz pudełko', chooseLine:'Wybierz linię', goToShop:'Przejdź do sklepu', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Proszę wybrać pudełko i linię', footer:'Tanganyika Souvenirs2025 • Wszelkie prawa zastrzeżone', cartEmpty:'Koszyk jest pusty', searchPlaceholder:'Szukaj produktów...', namePlaceholder:'Imię', contactPlaceholder:'Telefon lub e-mail', recipientPlaceholder:'Imię odbiorcy', changeLang:'Zmień język', linePriceDesc:'Ta cena obejmuje wszystkie przedmioty zawarte w tej linii.' },
+    da: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — håndlavede limited edition souvenirs fra Tanzania.', talkErnest:'Tal med Ernest', shop:'Butik', addLine:'Føj denne linje til kurven', view:'Vis', cart:'Kurv', checkout:'Betal', gift:'Giv en fremmed en gave', orderPlaced:'Bestilling afgivet', thanks:'Tak', placeOrder:'Afgiv bestilling', cancel:'Annuller', total:'Total', languageSet:'Sprog indstillet: ', added:'Tilføjet til kurv', boxAdded:'Boks tilføjet til kurv', skip:'Spring over', ernestIntro:"Hej — jeg er Ernest, din AI-assistent. Jeg stiller 3 hurtige spørgsmål og foreslår den perfekte boks.", contact:'Kontakt os på WhatsApp', boxesTitle:'Kasser', guideTitle:'Velkommen — vi sælger souvenirskasser', guideIntro:'Vi pakker udvalgte souvenirkasser organiseret i produktlinjer. Vælg en kasse, vælg derefter linjen — fortsæt med at handle.', chooseBox:'Vælg en kasse', chooseLine:'Vælg en linje', goToShop:'Gå til butikken', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Vælg en kasse og en linje', footer:'Tanganyika Souvenirs2025 • Alle rettigheder forbeholdes', cartEmpty:'Kurven er tom', searchPlaceholder:'Søg produkter...', namePlaceholder:'Navn', contactPlaceholder:'Telefon eller Email', recipientPlaceholder:'Modtagernes navn', changeLang:'Skift sprog', linePriceDesc:'Denne pris dækker alle varer inkluderet i denne linje.' },
+    fr: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — éditions limitées faites main en Tanzanie.', talkErnest:'Parlez à Ernest', shop:'Boutique', addLine:'Ajouter cette ligne au panier', view:'Voir', cart:'Panier', checkout:'Paiement', gift:'Offrir à un inconnu', orderPlaced:'Commande passée', thanks:'Merci', placeOrder:'Passer la commande', cancel:'Annuler', total:'Total', languageSet:'Langue définie : ', added:'Ajouté au panier', boxAdded:'Boîte ajoutée au panier', skip:'Passer', ernestIntro:"Bonjour — je suis Ernest, votre assistant IA. Je poserai 3 questions rapides et suggérerai la boîte parfaite.", contact:'Contactez-nous sur WhatsApp', boxesTitle:'Boîtes', guideTitle:'Bienvenue — nous vendons des boîtes souvenirs', guideIntro:'Nous emballons des boîtes souvenirs sélectionnées organisées par lignes de produits. Choisissez une boîte, puis la ligne — puis continuez vos achats.', chooseBox:'Choisissez une boîte', chooseLine:'Choisissez une ligne', goToShop:'Aller à la boutique', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Veuillez choisir une boîte et une ligne', footer:'Tanganyika Souvenirs2025 • Tous droits réservés', cartEmpty:'Le panier est vide', searchPlaceholder:'Rechercher des produits...', namePlaceholder:'Nom', contactPlaceholder:'Téléphone ou Email', recipientPlaceholder:'Nom du destinataire', changeLang:'Changer la langue', linePriceDesc:'Ce prix couvre tous les articles inclus dans cette ligne.' },
+    pt: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — edições limitadas feitas à mão na Tanzânia.', talkErnest:'Fale com Ernest', shop:'Loja', addLine:'Adicionar esta linha ao carrinho', view:'Ver', cart:'Carrinho', checkout:'Finalizar compra', gift:'Presentear um estranho', orderPlaced:'Pedido realizado', thanks:'Obrigado', placeOrder:'Fazer pedido', cancel:'Cancelar', total:'Total', languageSet:'Idioma definido: ', added:'Adicionado ao carrinho', boxAdded:'Caixa adicionada ao carrinho', skip:'Pular', ernestIntro:"Olá — sou Ernest, seu assistente de IA. Farei 3 perguntas rápidas e sugerirei a caixa perfeita.", contact:'Contacte-nos via WhatsApp', boxesTitle:'Caixas', guideTitle:'Bem-vindo — vendemos caixas de lembranças', guideIntro:'Empacotamos caixas de lembranças selecionadas organizadas por linhas de produtos. Escolha uma caixa, depois a linha — continue as compras.', chooseBox:'Escolha uma caixa', chooseLine:'Escolha uma linha', goToShop:'Ir para a Loja', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Por favor escolha uma caixa e uma linha', footer:'Tanganyika Souvenirs2025 • Todos os direitos reservados', cartEmpty:'O carrinho está vazio', searchPlaceholder:'Pesquisar produtos...', namePlaceholder:'Nome', contactPlaceholder:'Telefone ou Email', recipientPlaceholder:'Nome do destinatário', changeLang:'Mudar idioma', linePriceDesc:'Este preço cobre todos os itens incluídos nesta linha.' },
+    ar: { brand:'تانغانيكا سافرنيرس', welcome:'تانغانيكا سافرنيرس — تذكارات محدودة الإصدار مصنوعة يدوياً في تنزانيا.', talkErnest:'تحدث مع إرنست', shop:'المتجر', addLine:'أضف هذا الخط إلى السلة', view:'عرض', cart:'السلة', checkout:'الدفع', gift:'أهدي شخصاً غريباً', orderPlaced:'تم تقديم الطلب', thanks:'شكراً', placeOrder:'إرسال الطلب', cancel:'إلغاء', total:'المجموع', languageSet:'تم تعيين اللغة: ', added:'تمت الإضافة إلى السلة', boxAdded:'تمت إضافة الصندوق إلى السلة', skip:'تخطي', ernestIntro:"مرحبًا — أنا إرنست، مساعدك الذكي. سأطرح 3 أسئلة سريعة وأقترح الصندوق المثالي.", contact:'اتصل بنا على واتساب', boxesTitle:'الصناديق', guideTitle:'مرحبًا — نبيع صناديق تذكارية', guideIntro:'نغلف صناديق تذكارية مُختارة منظمة في خطوط منتجات. اختر صندوقًا، ثم اختر الخط — ثم تابع التسوق.', chooseBox:'اختر صندوقًا', chooseLine:'اختر خطًا', goToShop:'اذهب إلى المتجر', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'الرجاء اختيار صندوق وخط', footer:'Tanganyika Souvenirs2025 • جميع الحقوق محفوظة', cartEmpty:'السلة فارغة', searchPlaceholder:'ابحث عن المنتجات...', namePlaceholder:'الاسم', contactPlaceholder:'الهاتف أو البريد الإلكتروني', recipientPlaceholder:'اسم المستلم', changeLang:'تغيير اللغة', linePriceDesc:'يغطي هذا السعر جميع العناصر المدرجة في هذا الخط.' },
+    fi: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — käsintehtyjä rajoitettuja lahjoja Tansaniasta.', talkErnest:'Puhu Ernestin kanssa', shop:'Kauppa', addLine:'Lisää tämä linja ostoskoriin', view:'Näytä', cart:'Ostoskori', checkout:'Kassalle', gift:'Lahjoita tuntemattomalle', orderPlaced:'Tilaus tehty', thanks:'Kiitos', placeOrder:'Tee tilaus', cancel:'Peruuta', total:'Yhteensä', languageSet:'Kieli asetettu: ', added:'Lisätty ostoskoriin', boxAdded:'Laatikko lisätty ostoskoriin', skip:'Ohita', ernestIntro:"Hei — olen Ernest, AI-avustajasi. Kysyn 3 nopeaa kysymystä ja ehdotan täydellistä laatikkoa.", contact:'Ota yhteyttä WhatsAppissa', boxesTitle:'Laatikot', guideTitle:'Tervetuloa — myymme matkamuistolaatikoita', guideIntro:'Paketoimme kuratoituja matkamuistolaatikoita tuotelinjoihin. Valitse laatikko, valitse sitten linja — jatka ostoksia.', chooseBox:'Valitse laatikko', chooseLine:'Valitse linja', goToShop:'Mene kauppaan', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Valitse laatikko ja linja', footer:'Tanganyika Souvenirs2025 • Kaikki oikeudet pidätetään', cartEmpty:'Ostoskori on tyhjä', searchPlaceholder:'Hae tuotteita...', namePlaceholder:'Nimi', contactPlaceholder:'Puhelin tai sähköposti', recipientPlaceholder:'Vastaanottajan nimi', changeLang:'Vaihda kieltä', linePriceDesc:'Tämä hinta kattaa kaikki tähän linjaan sisältyvät tuotteet.' },
+    de: { brand:'Tanganyika Souvenirs', welcome:'Tanganyika Souvenirs — limitierte handgefertigte Souvenirs aus Tansania.', talkErnest:'Sprich mit Ernest', shop:'Shop', addLine:'Diese Linie zum Warenkorb hinzufügen', view:'Ansehen', cart:'Warenkorb', checkout:'Kasse', gift:'Einem Fremden schenken', orderPlaced:'Bestellung aufgegeben', thanks:'Danke', placeOrder:'Bestellung aufgeben', cancel:'Abbrechen', total:'Gesamt', languageSet:'Sprache gesetzt: ', added:'Zum Warenkorb hinzugefügt', boxAdded:'Box zum Warenkorb hinzugefügt', skip:'Überspringen', ernestIntro:"Hallo — ich bin Ernest, dein KI-Assistent. Ich stelle 3 kurze Fragen und schlage die perfekte Box vor.", contact:'Kontaktiere uns via WhatsApp', boxesTitle:'Boxen', guideTitle:'Willkommen — wir verkaufen Souvenirboxen', guideIntro:'Wir verpacken kuratierte Souvenirboxen, organisiert in Produktlinien. Wähle eine Box, wähle dann die Linie — und fahre mit dem Einkaufen fort.', chooseBox:'Wähle eine Box', chooseLine:'Wähle eine Linie', goToShop:'Zum Shop', lines:{simba:'SIMBA',twiga:'TWIGA',nyati:'NYATI'}, pleaseChoose:'Bitte wähle eine Box und eine Linie', footer:'Tanganyika Souvenirs2025 • Alle Rechte vorbehalten', cartEmpty:'Warenkorb ist leer', searchPlaceholder:'Produkte suchen...', namePlaceholder:'Name', contactPlaceholder:'Telefon oder E-Mail', recipientPlaceholder:'Name des Empfängers', changeLang:'Sprache ändern', linePriceDesc:'Dieser Preis deckt alle in dieser Linie enthaltenen Artikel ab.' }
+  };
+
+  const BOX_TITLES = {
+    african_home_elegance: {
+      en: 'African Home Elegance Box',
+      sw: 'Urembo wa Nyumbani wa Kiafrika',
+      it: 'Scatola Eleganza Casa Africana',
+      es: 'Caja Elegancia del Hogar Africano',
+      sv: 'African Home Elegance-låda',
+      ja: 'アフリカンホームエレガンスボックス',
+      pl: 'Pudełko African Home Elegance',
+      da: 'African Home Elegance-boks',
+      fr: 'Boîte Élégance Maison Africaine',
+      pt: 'Caixa Elegância Lar Africano',
+      ar: 'صندوق أناقة المنزل الأفريقي',
+      fi: 'African Home Elegance -laatikko',
+      de: 'African Home Elegance-Box'
+    },
+    karibu_tanzania_memories: {
+      en: 'Karibu Tanzania Memories Box',
+      sw: 'Kumbukumbu za Karibu Tanzania',
+      it: 'Scatola Ricordi Karibu Tanzania',
+      es: 'Caja Recuerdos Karibu Tanzania',
+      sv: 'Karibu Tanzania Memories-låda',
+      ja: 'カリブタンザニアメモリーズボックス',
+      pl: 'Pudełko Wspomnienia Karibu Tanzania',
+      da: 'Karibu Tanzania Memories-boks',
+      fr: 'Boîte Souvenirs Karibu Tanzania',
+      pt: 'Caixa Memórias Karibu Tanzania',
+      ar: 'صندوق ذكريات Karibu Tanzania',
+      fi: 'Karibu Tanzania Memories -laatikko',
+      de: 'Karibu Tanzania Memories-Box'
+    },
+    safari_memories: {
+      en: 'Safari Memories Box',
+      sw: 'Kumbukumbu za Safari',
+      it: 'Scatola Ricordi di Safari',
+      es: 'Caja Recuerdos de Safari',
+      sv: 'Safari Memories-låda',
+      ja: 'サファリメモリーズボックス',
+      pl: 'Pudełko Wspomnienia Safari',
+      da: 'Safari Memories-boks',
+      fr: 'Boîte Souvenirs Safari',
+      pt: 'Caixa Memórias de Safari',
+      ar: 'صندوق ذكريات السفاري',
+      fi: 'Safari Memories -laatikko',
+      de: 'Safari Memories-Box'
+    },
+    maasai_heritage: {
+      en: 'Maasai Heritage Box',
+      sw: 'Urithi wa Maasai',
+      it: 'Scatola Patrimonio Maasai',
+      es: 'Caja Herencia Maasai',
+      sv: 'Maasai Heritage-låda',
+      ja: 'マサイ遺産ボックス',
+      pl: 'Pudełko Dziedzictwo Maasai',
+      da: 'Maasai Heritage-boks',
+      fr: 'Boîte Héritage Maasai',
+      pt: 'Caixa Herança Maasai',
+      ar: 'صندوق تراث الماساي',
+      fi: 'Maasai Heritage -laatikko',
+      de: 'Maasai Heritage-Box'
+    }
+  };
+
+  // FULL product data: every item has name:{lang:...} and desc:{lang:...} for all languages
+  const DATA = {
+    african_home_elegance: {
+      title: "African Home Elegance Box",
+      lines: {
+        simba_line: {
+          price: 27,
+          items: [
+            {
+              // Soapstone plate
+              name: {
+                en: "Soapstone plate",
+                sw: "Sahani ya soapstone",
+                it: "Piatto in pietra ollare",
+                es: "Plato de esteatita",
+                sv: "Tvålstensfat",
+                ja: "ソープストーンプレート",
+                pl: "Talerz z steatytu",
+                da: "Sæbestensfad",
+                fr: "Assiette en stéatite",
+                pt: "Prato de esteatita",
+                ar: "طبق من الحجارة الصابونية",
+                fi: "Saippuakivinen lautanen",
+                de: "Seifenstein-Teller"
+              },
+              img: "images/african_home_elegance/simba_line/soapstone plate_SIMBA LINE.jpg",
+              desc: {
+                en: "Hand-carved soapstone plate for elegant display.",
+                sw: "Sahani ya soapstone iliyokatwa kwa mikono kwa urembo wa nyumbani.",
+                it: "Piatto in pietra ollare scolpito a mano per una presentazione elegante.",
+                es: "Plato de esteatita tallado a mano para una exhibición elegante.",
+                sv: "Handskuret tvålstensfat för elegant uppvisning.",
+                ja: "優雅に飾るための手彫りのソープストーン皿。",
+                pl: "Ręcznie rzeźbiony talerz z steatytu do eleganckiej ekspozycji.",
+                da: "Håndskåret sæbestensfad til elegant udstilling.",
+                fr: "Assiette en stéatite sculptée à la main pour une présentation élégante.",
+                pt: "Prato de esteatita entalhado à mão para exibir com elegância.",
+                ar: "طبق من الصخر الصابوني منقوش يدوياً للعرض الأنيق.",
+                fi: "Käsinveistetty saippuakivilautanen eleganttiin esillepanoon.",
+                de: "Handgefertigter Seifensteinteller für eine elegante Präsentation."
+              }
+            },
+            {
+              // Painting
+              name: {
+                en: "Painting",
+                sw: "Mchoro",
+                it: "Dipinto",
+                es: "Pintura",
+                sv: "Målning",
+                ja: "絵画",
+                pl: "Obraz",
+                da: "Maleri",
+                fr: "Peinture",
+                pt: "Pintura",
+                ar: "لوحة",
+                fi: "Maalaus",
+                de: "Gemälde"
+              },
+              img: "images/african_home_elegance/simba_line/Painting.jpg",
+              desc: {
+                en: "Original small painting inspired by Tanzanian landscapes.",
+                sw: "Mchoro mdogo wa asili ulioongozwa na mandhari za Tanzania.",
+                it: "Piccolo dipinto originale ispirato ai paesaggi della Tanzania.",
+                es: "Pequeña pintura original inspirada en los paisajes de Tanzania.",
+                sv: "Liten originalmålning inspirerad av Tanzanias landskap.",
+                ja: "タンザニアの風景に触発されたオリジナルの小さな絵画。",
+                pl: "Mały oryginalny obraz zainspirowany krajobrazami Tanzanii.",
+                da: "Lille originalmaleri inspireret af Tanzanias landskaber.",
+                fr: "Petite peinture originale inspirée des paysages tanzaniens.",
+                pt: "Pequena pintura original inspirada nas paisagens da Tanzânia.",
+                ar: "لوحة صغيرة أصلية مستوحاة من مناظر تنزانيا.",
+                fi: "Pieni alkuperäismaalaus, joka on saanut vaikutteita Tansanian maisemista.",
+                de: "Kleines Originalgemälde inspiriert von tansanischen Landschaften."
+              }
+            },
+            {
+              // Soapstone coaster
+              name: {
+                en: "Soapstone coaster",
+                sw: "Kikombe cha soapstone",
+                it: "Sottobicchiere in pietra ollare",
+                es: "Posavasos de esteatita",
+                sv: "Tvålstenunderlägg",
+                ja: "ソープストーンコースター",
+                pl: "Podkładka z steatytu",
+                da: "Sæbestensbrik",
+                fr: "Dessous de verre en stéatite",
+                pt: "Porta-copos de esteatita",
+                ar: "حامل كوب من الحجارة الصابونية",
+                fi: "Saippuakivinen lasinalunen",
+                de: "Seifenstein-Untersetzer"
+              },
+              img: "images/african_home_elegance/simba_line/Soapstone coaster.jpg",
+              desc: {
+                en: "Soapstone coaster to protect surfaces with a local touch.",
+                sw: "Kikombe cha soapstone kinacholinda meza kwa mtindo wa kienyeji.",
+                it: "Sottobicchiere in pietra ollare per proteggere le superfici con un tocco locale.",
+                es: "Posavasos de esteatita para proteger superficies con un toque local.",
+                sv: "Tvålstensunderlägg som skyddar ytor med en lokal touch.",
+                ja: "地元の風合いで表面を保護するソープストーンのコースター。",
+                pl: "Podkładka z steatytu chroniąca powierzchnie z lokalnym akcentem.",
+                da: "Sæbestensbrik til at beskytte overflader med et lokalt præg.",
+                fr: "Dessous de verre en stéatite pour protéger les surfaces avec une touche locale.",
+                pt: "Porta-copos de esteatita para proteger superfícies com um toque local.",
+                ar: "حامل كوب من الصخر الصابوني لحماية الأسطح مع لمسة محلية.",
+                fi: "Saippuakivinen lasinalunen suojaamaan pintoja paikallisella tyylillä.",
+                de: "Seifenstein-Untersetzer zum Schutz von Oberflächen mit lokalem Flair."
+              }
+            },
+            {
+              // Fridge magnet
+              name: {
+                en: "Fridge magnet",
+                sw: "Magneti ya friji",
+                it: "Magnete da frigorifero",
+                es: "Imán de nevera",
+                sv: "Kylskåpsmagnet",
+                ja: "冷蔵庫用マグネット",
+                pl: "Magnes na lodówkę",
+                da: "Køleskabsmagnet",
+                fr: "Aimant de réfrigérateur",
+                pt: "Íman de frigorífico",
+                ar: "مغناطيس ثلاجة",
+                fi: "Jääkaappimagneetti",
+                de: "Kühlschrankmagnet"
+              },
+              img: "images/african_home_elegance/simba_line/fridge Magnet.jpg",
+              desc: {
+                en: "Fridge magnet featuring Tanzanian iconography.",
+                sw: "Magneti ya friji yenye picha za kitanzaniya.",
+                it: "Magnete da frigorifero con iconografia tanzaniana.",
+                es: "Imán de nevera con iconografía tanzana.",
+                sv: "Kylskåpsmagnet med tanzanisk ikonografi.",
+                ja: "タンザニアの図像をあしらった冷蔵庫用マグネット。",
+                pl: "Magnes na lodówkę z tanzanijską ikonografią.",
+                da: "Køleskabsmagnet med tanzanisk ikonografi.",
+                fr: "Aimant de réfrigérateur avec iconographie tanzanienne.",
+                pt: "Íman de frigorífico com iconografia da Tanzânia.",
+                ar: "مغناطيس ثلاجة يعرض أيقونات تنزانية.",
+                fi: "Jääkaappimagneetti, jossa on tanzanialaista ikonografiaa.",
+                de: "Kühlschrankmagnet mit tansanischer Ikonographie."
+              }
+            }
+          ]
+        },
+        twiga_line: {
+          price: 20,
+          items: [
+            {
+              // Fridge magnet
+              name: {
+                en: "Fridge magnet",
+                sw: "Magneti ya friji",
+                it: "Magnete da frigorifero",
+                es: "Imán de nevera",
+                sv: "Kylskåpsmagnet",
+                ja: "冷蔵庫用マグネット",
+                pl: "Magnes na lodówkę",
+                da: "Køleskabsmagnet",
+                fr: "Aimant de réfrigérateur",
+                pt: "Íman de frigorífico",
+                ar: "مغناطيس ثلاجة",
+                fi: "Jääkaappimagneetti",
+                de: "Kühlschrankmagnet"
+              },
+              img: "images/african_home_elegance/twiga_line/Fridge Magnet.jpg",
+              desc: {
+                en: "Fridge magnet with local motifs.",
+                sw: "Magneti ya friji yenye muundo wa kienyeji.",
+                it: "Magnete da frigorifero con motivi locali.",
+                es: "Imán de nevera con motivos locales.",
+                sv: "Kylskåpsmagnet med lokala motiv.",
+                ja: "地元のモチーフをあしらった冷蔵庫用マグネット。",
+                pl: "Magnes na lodówkę z lokalnymi motywami.",
+                da: "Køleskabsmagnet med lokale motiver.",
+                fr: "Aimant de réfrigérateur avec motifs locaux.",
+                pt: "Íman de frigorífico com motivos locais.",
+                ar: "مغناطيس ثلاجة بنقوش محلية.",
+                fi: "Jääkaappimagneetti, jossa paikallisia kuvioita.",
+                de: "Kühlschrankmagnet mit lokalen Motiven."
+              }
+            },
+            {
+              // Painting
+              name: {
+                en: "Painting",
+                sw: "Mchoro mdogo",
+                it: "Dipinto piccolo",
+                es: "Pintura pequeña",
+                sv: "Liten målning",
+                ja: "小さな絵画",
+                pl: "Mały obraz",
+                da: "Lille maleri",
+                fr: "Petite peinture",
+                pt: "Pequena pintura",
+                ar: "لوحة صغيرة",
+                fi: "Pieni maalaus",
+                de: "Kleines Gemälde"
+              },
+              img: "images/african_home_elegance/twiga_line/Painting.jpg",
+              desc: {
+                en: "Small handcrafted painting.",
+                sw: "Mchoro mdogo uliotengenezwa kwa mikono.",
+                it: "Piccolo dipinto artigianale.",
+                es: "Pequeña pintura artesanal.",
+                sv: "Liten handgjord målning.",
+                ja: "手作りの小さな絵画。",
+                pl: "Mały, ręcznie wykonany obraz.",
+                da: "Lille håndlavet maleri.",
+                fr: "Petite peinture artisanale.",
+                pt: "Pequena pintura artesanal.",
+                ar: "لوحة صغيرة من صنع يدوي.",
+                fi: "Pieni käsintehty maalaus.",
+                de: "Kleines handgefertigtes Gemälde."
+              }
+            },
+            {
+              // Soapstone coaster
+              name: {
+                en: "Soapstone coaster",
+                sw: "Kikombe cha soapstone",
+                it: "Sottobicchiere in pietra ollare",
+                es: "Posavasos de esteatita",
+                sv: "Tvålstenunderlägg",
+                ja: "ソープストーンコースター",
+                pl: "Podkładka z steatytu",
+                da: "Sæbestensbrik",
+                fr: "Dessous de verre en stéatite",
+                pt: "Porta-copos de esteatita",
+                ar: "حامل كوب من الصخر الصابوني",
+                fi: "Saippuakivinen lasinalunen",
+                de: "Seifenstein-Untersetzer"
+              },
+              img: "images/african_home_elegance/twiga_line/Soapstone coaster.jpg",
+              desc: {
+                en: "Soapstone coaster — practical & decorative.",
+                sw: "Kikombe cha soapstone — kinachotumika na kuvutia.",
+                it: "Sottobicchiere in pietra ollare — pratico e decorativo.",
+                es: "Posavasos de esteatita — práctico y decorativo.",
+                sv: "Tvålstensunderlägg — praktiskt och dekorativt.",
+                ja: "実用的で装飾的なソープストーンのコースター。",
+                pl: "Podkładka z steatytu — praktyczna i dekoracyjna.",
+                da: "Sæbestensbrik — praktisk og dekorativ.",
+                fr: "Dessous de verre en stéatite — pratique et décoratif.",
+                pt: "Porta-copos de esteatita — prático e decorativo.",
+                ar: "حامل كوب من الصخر الصابوني — عملي وزخرفي.",
+                fi: "Saippuakivinen lasinalunen — käytännöllinen ja koristeellinen.",
+                de: "Seifenstein-Untersetzer — praktisch & dekorativ."
+              }
+            },
+            {
+              // Twiga carving
+              name: {
+                en: "Twiga carving",
+                sw: "Mchoro wa twiga",
+                it: "Intaglio di giraffa",
+                es: "Tallado de jirafa",
+                sv: "Giraffsnitt",
+                ja: "キリンの彫刻",
+                pl: "Rzeźba żyrafy",
+                da: "Girafudskæring",
+                fr: "Sculpture de girafe",
+                pt: "Entalhe de girafa",
+                ar: "نحت زرافة",
+                fi: "Kirahvi-puuleikkaus",
+                de: "Giraffen-Schnitzerei"
+              },
+              img: "images/african_home_elegance/twiga_line/Twiga carving.jpg",
+              desc: {
+                en: "Small giraffe carving in wood/soapstone.",
+                sw: "Mchoro mdogo wa twiga kwa kuni/soapstone.",
+                it: "Piccola scultura di giraffa in legno/pietra ollare.",
+                es: "Pequeña talla de jirafa en madera/esteatita.",
+                sv: "Liten giraffskulptur i trä/tvålsten.",
+                ja: "木やソープストーンの小さなキリン彫刻。",
+                pl: "Mała rzeźba żyrafy z drewna/steatytu.",
+                da: "Lille girafskulptur i træ/sæbestensmateriale.",
+                fr: "Petite sculpture de girafe en bois/ stéatite.",
+                pt: "Pequena escultura de girafa em madeira/esteatita.",
+                ar: "تمثال صغير لزرافة من الخشب/الصخر الصابوني.",
+                fi: "Pieni kirahvi-veistos puusta/saippuakivestä.",
+                de: "Kleine Giraffen-Schnitzerei aus Holz/Seifenstein."
+              }
+            }
+          ]
+        },
+        nyati_line: {
+          price: 18,
+          items: [
+            {
+              // Painting
+              name: {
+                en: "Painting",
+                sw: "Chapisho la sanaa",
+                it: "Stampa artistica",
+                es: "Impresión artística",
+                sv: "Konsttryck",
+                ja: "アートプリント",
+                pl: "Druk artystyczny",
+                da: "Kunsttryk",
+                fr: "Impression artistique",
+                pt: "Estampa artística",
+                ar: "مطبوع فني",
+                fi: "Taidevedos",
+                de: "Kunstdruck"
+              },
+              img: "images/african_home_elegance/nyati_line/Painting.jpg",
+              desc: {
+                en: "Art print showcasing local scenes.",
+                sw: "Chapisho la sanaa linaonyesha mandhari za kienyeji.",
+                it: "Stampa artistica che mostra scene locali.",
+                es: "Impresión artística que muestra escenas locales.",
+                sv: "Konsttryck som visar lokala scener.",
+                ja: "地元の風景を紹介するアートプリント。",
+                pl: "Grafika ukazująca lokalne sceny.",
+                da: "Kunsttryk med lokale scener.",
+                fr: "Impression artistique présentant des scènes locales.",
+                pt: "Estampa artística mostrando cenas locais.",
+                ar: "مطبوع فني يعرض مشاهد محلية.",
+                fi: "Taidevedos, joka esittelee paikallisia maisemia.",
+                de: "Kunstdruck, der lokale Szenen zeigt."
+              }
+            },
+            {
+              // Soapstone coaster
+              name: {
+                en: "Soapstone coaster",
+                sw: "Kikombe cha soapstone",
+                it: "Sottobicchiere in pietra ollare",
+                es: "Posavasos de esteatita",
+                sv: "Tvålstenunderlägg",
+                ja: "ソープストーンコースター",
+                pl: "Podkładka z steatytu",
+                da: "Sæbestensbrik",
+                fr: "Dessous de verre en stéatite",
+                pt: "Porta-copos de esteatita",
+                ar: "حامل كوب من الصخر الصابوني",
+                fi: "Saippuakivinen lasinalunen",
+                de: "Seifenstein-Untersetzer"
+              },
+              img: "images/african_home_elegance/nyati_line/Soapstone coaster.jpg",
+              desc: {
+                en: "Durable soapstone coaster.",
+                sw: "Kikombe cha soapstone cha kudumu.",
+                it: "Sottobicchiere in pietra ollare resistente.",
+                es: "Posavasos de esteatita duradero.",
+                sv: "Hållbart tvålstensunderlägg.",
+                ja: "耐久性のあるソープストーンのコースター。",
+                pl: "Trwała podkładka z steatytu.",
+                da: "Holdbar sæbestensbrik.",
+                fr: "Dessous de verre en stéatite durable.",
+                pt: "Porta-copos de esteatita durável.",
+                ar: "حامل كوب من الصخر الصابوني متين.",
+                fi: "Kestävä saippuakivinen lasinalunen.",
+                de: "Langlebiger Seifenstein-Untersetzer."
+              }
+            }
+          ]
+        }
+      }
+    },
+
+    karibu_tanzania_memories: {
+      title: "Karibu Tanzania Memories Box",
+      lines: {
+        simba_line: {
+          price: 22,
+          items: [
+            {
+              // Coffee Beans
+              name: {
+                en: "Coffee Beans",
+                sw: "Mbaazi za kahawa",
+                it: "Chicchi di caffè",
+                es: "Granos de café",
+                sv: "Kaffebönor",
+                ja: "コーヒー豆",
+                pl: "Ziarna kawy",
+                da: "Kaffebønner",
+                fr: "Grains de café",
+                pt: "Grãos de café",
+                ar: "حبوب القهوة",
+                fi: "Kahvipavut",
+                de: "Kaffeebohnen"
+              },
+              img: "images/karibu_tanzania_memories/simba_line/Coffee Beans.jpg",
+              desc: {
+                en: "Locally roasted coffee beans from Tanzania.",
+                sw: "Mbaazi za kahawa zilizochomwa hapa Tanzania.",
+                it: "Chicchi di caffè tostati localmente dalla Tanzania.",
+                es: "Granos de café tostados localmente de Tanzania.",
+                sv: "Lokalt rostade kaffebönor från Tanzania.",
+                ja: "タンザニア産のローストコーヒー豆。",
+                pl: "Lokale palone ziarna kawy z Tanzanii.",
+                da: "Lokalt ristede kaffebønner fra Tanzania.",
+                fr: "Grains de café torréfiés localement en Tanzanie.",
+                pt: "Grãos de café torrados localmente na Tanzânia.",
+                ar: "حبوب قهوة محمصة محليًا من تنزانيا.",
+                fi: "Paikallisesti paahdetut kahvipavut Tansaniasta.",
+                de: "Lokal geröstete Kaffeebohnen aus Tansania."
+              }
+            },
+            {
+              // Kitenge
+              name: {
+                en: "Kitenge",
+                sw: "Kitenge",
+                it: "Kitenge",
+                es: "Kitenge",
+                sv: "Kitenge",
+                ja: "キテンゲ",
+                pl: "Kitenge",
+                da: "Kitenge",
+                fr: "Kitenge",
+                pt: "Kitenge",
+                ar: "كيتينجي",
+                fi: "Kitenge",
+                de: "Kitenge"
+              },
+              img: "images/karibu_tanzania_memories/simba_line/Kitenge.jpg",
+              desc: {
+                en: "Vibrant kitenge cloth for crafts or decor.",
+                sw: "Kitanda cha kitenge chenye rangi kwa ufundi au urembo.",
+                it: "Tessuto kitenge vivace per artigianato o decorazione.",
+                es: "Tela kitenge vibrante para artesanía o decoración.",
+                sv: "Färgglatt kitenge-tyg för hantverk eller dekoration.",
+                ja: "クラフトや装飾に使える鮮やかなキテンゲ生地。",
+                pl: "Kolorowy materiał kitenge do rękodzieła lub dekoracji.",
+                da: "Farverigt kitenge-stof til håndværk eller dekoration.",
+                fr: "Tissu kitenge vif pour artisanat ou décoration.",
+                pt: "Tecido kitenge vibrante para artesanato ou decoração.",
+                ar: "قماش كيتينجي زاهي للأشغال اليدوية أو الديكور.",
+                fi: "Värikäs kitenge-kangas askarteluun tai sisustukseen.",
+                de: "Lebendiger Kitenge-Stoff für Handwerk oder Dekor."
+              }
+            },
+            {
+              // Local tea spices
+              name: {
+                en: "Local tea spices",
+                sw: "Viungo vya chai",
+                it: "Spezie per tè locali",
+                es: "Especias locales para té",
+                sv: "Lokala tespecer",
+                ja: "地元の紅茶用スパイス",
+                pl: "Lokalne przyprawy do herbaty",
+                da: "Lokale te-krydderier",
+                fr: "Épices locales pour thé",
+                pt: "Especiarias locais para chá",
+                ar: "بهارات شاي محلية",
+                fi: "Paikallisia teemausteita",
+                de: "Lokale Teegewürze"
+              },
+              img: "images/karibu_tanzania_memories/simba_line/Pilau masala .jpg",
+              desc: {
+                en: "Tea spices to brew a local cup.",
+                sw: "Viungo vya chai kwa kuandaa kikombe cha kienyeji.",
+                it: "Spezie per tè per preparare una tazza locale.",
+                es: "Especias para té para preparar una taza local.",
+                sv: "Tespecer för att brygga en lokal kopp.",
+                ja: "地元の風味の紅茶を淹れるためのスパイス。",
+                pl: "Przyprawy do herbaty, aby zaparzyć lokalną filiżankę.",
+                da: "Tekrydderier til at brygge en lokal kop.",
+                fr: "Épices pour thé pour infuser une tasse locale.",
+                pt: "Especiarias para chá para preparar uma xícara local.",
+                ar: "بهارات شاي لصنع فنجان محلي.",
+                fi: "Teemausteita paikallisen kupin valmistukseen.",
+                de: "Teespezialitäten zum Aufbrühen einer lokalen Tasse."
+              }
+            },
+            {
+              // Pilau masala
+              name: {
+                en: "Pilau masala",
+                sw: "Pilau masala",
+                it: "Pilau masala",
+                es: "Pilau masala",
+                sv: "Pilau masala",
+                ja: "ピラウマサラ",
+                pl: "Przyprawa pilau",
+                da: "Pilau masala",
+                fr: "Pilau masala",
+                pt: "Pilau masala",
+                ar: "بهارات بيلاؤ",
+                fi: "Pilau-mausteseos",
+                de: "Pilau-Masala"
+              },
+              img: "images/karibu_tanzania_memories/simba_line/Pilau masala .jpg",
+              desc: {
+                en: "Pilau masala — aromatic spice mix.",
+                sw: "Pilau masala — mchanganyiko wa viungo wenye harufu nzuri.",
+                it: "Pilau masala — miscela di spezie aromatica.",
+                es: "Pilau masala — mezcla de especias aromática.",
+                sv: "Pilau masala — aromatisk kryddblandning.",
+                ja: "ピラウマサラ — 香り高いスパイスミックス。",
+                pl: "Pilau masala — aromatyczna mieszanka przypraw.",
+                da: "Pilau masala — aromatisk krydderiblanding.",
+                fr: "Pilau masala — mélange d'épices aromatiques.",
+                pt: "Pilau masala — mistura de especiarias aromática.",
+                ar: "بيلاؤ ماسالا — مزيج توابل عطري.",
+                fi: "Pilau-masala — aromaattinen mausteseos.",
+                de: "Pilau-Masala — aromatische Gewürzmischung."
+              }
+            }
+          ]
+        },
+        twiga_line: {
+          price: 14,
+          items: [
+            {
+              // Tanzania Bracelet
+              name: {
+                en: "Tanzania Bracelet",
+                sw: "Mshipi wa Tanzania",
+                it: "Bracciale Tanzania",
+                es: "Pulsera Tanzania",
+                sv: "Tanzania-armband",
+                ja: "タンザニアブレスレット",
+                pl: "Bransoletka Tanzania",
+                da: "Tanzania-armbånd",
+                fr: "Bracelet Tanzanie",
+                pt: "Pulseira Tanzânia",
+                ar: "سوار تنزانيا",
+                fi: "Tansania-rannekoru",
+                de: "Tansania-Armband"
+              },
+              img: "images/karibu_tanzania_memories/twiga_line/Bracelet.jpg",
+              desc: {
+                en: "Beaded bracelet inspired by Tanzanian patterns.",
+                sw: "Mshipi wa vito uliotengenezwa kwa msukumo wa muundo wa Tanzania.",
+                it: "Braccialetto di perline ispirato ai motivi tanzaniani.",
+                es: "Pulsera de cuentas inspirada en patrones tanzanos.",
+                sv: "Pärlarmband inspirerat av tanzaniska mönster.",
+                ja: "タンザニアの模様にインスパイアされたビーズのブレスレット。",
+                pl: "Koralikowa bransoletka inspirowana tanzanijskimi wzorami.",
+                da: "Perlearmbånd inspireret af tanzaniske mønstre.",
+                fr: "Bracelet de perles inspiré des motifs tanzaniens.",
+                pt: "Pulseira de contas inspirada em padrões da Tanzânia.",
+                ar: "سوار خرزي مستوحى من نقوش تنزانية.",
+                fi: "Helmirannekoru, joka on saanut vaikutteita Tansanian kuvioista.",
+                de: "Perlenarmband inspiriert von tansanischen Mustern."
+              }
+            },
+            {
+              // Tanzania Jersey
+              name: {
+                en: "Tanzania Jersey",
+                sw: "Jezi ya Tanzania",
+                it: "Maglia Tanzania",
+                es: "Camiseta Tanzania",
+                sv: "Tanzania-tröja",
+                ja: "タンザニアジャージー",
+                pl: "Koszulka Tanzania",
+                da: "Tanzania-trøje",
+                fr: "Maillot Tanzanie",
+                pt: "Camisola Tanzânia",
+                ar: "قميص تنزانيا",
+                fi: "Tansania-paita",
+                de: "Tansania-Trikot"
+              },
+              img: "images/karibu_tanzania_memories/twiga_line/Tanzania Jersey.jpg",
+              desc: {
+                en: "Local jersey celebrating Tanzania.",
+                sw: "Jezi ya mtaa inayoenzi Tanzania.",
+                it: "Maglia locale che celebra la Tanzania.",
+                es: "Camiseta local que celebra Tanzania.",
+                sv: "Lokal tröja som hyllar Tanzania.",
+                ja: "タンザニアを祝うローカルジャージー。",
+                pl: "Lokalna koszulka celebrująca Tanzanię.",
+                da: "Lokal trøje, der hylder Tanzania.",
+                fr: "Maillot local célébrant la Tanzanie.",
+                pt: "Camisola local celebrando a Tanzânia.",
+                ar: "قميص محلي يحتفل بتنزانيا.",
+                fi: "Paikallinen paita, joka juhlistaa Tansaniaa.",
+                de: "Lokales Trikot, das Tansania feiert."
+              }
+            }
+          ]
+        },
+        nyati_line: {
+          price: 16,
+          items: [
+            {
+              // Bag
+              name: {
+                en: "Bag",
+                sw: "Mfuko",
+                it: "Borsa",
+                es: "Bolsa",
+                sv: "Väska",
+                ja: "バッグ",
+                pl: "Torba",
+                da: "Taske",
+                fr: "Sac",
+                pt: "Bolsa",
+                ar: "حقيبة",
+                fi: "Laukku",
+                de: "Tasche"
+              },
+              img: "images/karibu_tanzania_memories/nyati_line/Bag.jpg",
+              desc: {
+                en: "Handmade bag for everyday use.",
+                sw: "Mfuko wa mikono uliotengenezwa kwa matumizi ya kila siku.",
+                it: "Borsa fatta a mano per uso quotidiano.",
+                es: "Bolsa hecha a mano para uso diario.",
+                sv: "Handgjord väska för vardagligt bruk.",
+                ja: "日常使いに適した手作りのバッグ。",
+                pl: "Ręcznie wykonana torba na co dzień.",
+                da: "Håndlavet taske til daglig brug.",
+                fr: "Sac fait main pour un usage quotidien.",
+                pt: "Bolsa feita à mão para uso diário.",
+                ar: "حقيبة يدوية للاستخدام اليومي.",
+                fi: "Käsintehty laukku päivittäiseen käyttöön.",
+                de: "Handgefertigte Tasche für den täglichen Gebrauch."
+              }
+            },
+            {
+              // Kikoi
+              name: {
+                en: "Kikoi",
+                sw: "Kikoi",
+                it: "Kikoi",
+                es: "Kikoi",
+                sv: "Kikoi",
+                ja: "キコイ",
+                pl: "Kikoi",
+                da: "Kikoi",
+                fr: "Kikoi",
+                pt: "Kikoi",
+                ar: "كيكوي",
+                fi: "Kikoi",
+                de: "Kikoi"
+              },
+              img: "images/karibu_tanzania_memories/nyati_line/Kikoi.jpg",
+              desc: {
+                en: "Traditional kikoi wrap — versatile.",
+                sw: "Kikoi cha jadi kinachoweza kutumika kwa njia nyingi.",
+                it: "Kikoi tradizionale — versatile.",
+                es: "Kikoi tradicional — versátil.",
+                sv: "Traditionell kikoi – mångsidig.",
+                ja: "伝統的なキコイラップ — 多用途。",
+                pl: "Tradycyjny kikoi — wszechstronny.",
+                da: "Traditionel kikoi — alsidig.",
+                fr: "Kikoi traditionnel — polyvalent.",
+                pt: "Kikoi tradicional — versátil.",
+                ar: "كيكوي تقليدي — متعدد الاستخدامات.",
+                fi: "Perinteinen kikoi — monikäyttöinen.",
+                de: "Traditionelles Kikoi — vielseitig einsetzbar."
+              }
+            }
+          ]
+        }
+      }
+    },
+
+    safari_memories: {
+      title: "Safari Memories Box",
+      lines: {
+        simba_line: {
+          price: 26,
+          items: [
+            {
+              // Bracelet
+              name: {
+                en: "Bracelet",
+                sw: "Mshipi wa mkono",
+                it: "Braccialetto",
+                es: "Pulsera",
+                sv: "Armband",
+                ja: "ブレスレット",
+                pl: "Bransoletka",
+                da: "Armbånd",
+                fr: "Bracelet",
+                pt: "Pulseira",
+                ar: "سوار",
+                fi: "Rannekoru",
+                de: "Armband"
+              },
+              img: "images/safari_memories/simba_line/Bracelet.jpg",
+              desc: {
+                en: "Beaded safari-style bracelet.",
+                sw: "Mshipi wa mikono wa mtindo wa safari.",
+                it: "Braccialetto con perline in stile safari.",
+                es: "Pulsera con cuentas estilo safari.",
+                sv: "Pärlarmband i safaristil.",
+                ja: "サファリ風のビーズブレスレット。",
+                pl: "Koralikowa bransoletka w stylu safari.",
+                da: "Perlearmbånd i safari-stil.",
+                fr: "Bracelet perlé style safari.",
+                pt: "Pulseira de contas estilo safári.",
+                ar: "سوار خرزي بطابع السفاري.",
+                fi: "Helmirannekoru safarityylillä.",
+                de: "Perlenarmband im Safari-Stil."
+              }
+            },
+            {
+              // Tshirt
+              name: {
+                en: "Tshirt",
+                sw: "T-shirt",
+                it: "T-shirt",
+                es: "Camiseta",
+                sv: "T-shirt",
+                ja: "Tシャツ",
+                pl: "Koszulka",
+                da: "T-shirt",
+                fr: "T-shirt",
+                pt: "Camiseta",
+                ar: "قميص",
+                fi: "T-paita",
+                de: "T-Shirt"
+              },
+              img: "images/safari_memories/simba_line/Tshirt.jpg",
+              desc: {
+                en: "Printed t-shirt with safari motif.",
+                sw: "T-shirt iliyoandikwa kwa uchapishaji wa safari.",
+                it: "Maglietta stampata con motivo safari.",
+                es: "Camiseta estampada con motivo safari.",
+                sv: "Tryckt t-shirt med safari-motiv.",
+                ja: "サファリ模様のプリントTシャツ。",
+                pl: "Koszulka z nadrukiem w motywy safari.",
+                da: "Trykt t-shirt med safari-motiv.",
+                fr: "T-shirt imprimé motif safari.",
+                pt: "Camiseta estampada com motivo de safári.",
+                ar: "قميص مطبوع بنقوش السفاري.",
+                fi: "Painettu t-paita safarikuviolla.",
+                de: "Bedrucktes T-Shirt mit Safari-Motiv."
+              }
+            },
+            {
+              // Painting
+              name: {
+                en: "Painting",
+                sw: "Mchoro",
+                it: "Dipinto",
+                es: "Pintura",
+                sv: "Målning",
+                ja: "絵画",
+                pl: "Obraz",
+                da: "Maleri",
+                fr: "Peinture",
+                pt: "Pintura",
+                ar: "لوحة",
+                fi: "Maalaus",
+                de: "Gemälde"
+              },
+              img: "images/safari_memories/simba_line/Painting.jpg",
+              desc: {
+                en: "Canvas painting with wildlife theme.",
+                sw: "Mchoro wa canvas unaojumuisha mandhari ya wanyama porini.",
+                it: "Dipinto su tela a tema fauna selvatica.",
+                es: "Pintura sobre lienzo con tema de vida salvaje.",
+                sv: "Canvastavla med vilda djur-tema.",
+                ja: "野生動物をテーマにしたキャンバスの絵画。",
+                pl: "Obraz na płótnie o tematyce dzikiej przyrody.",
+                da: "Lærredsmaleri med vildtema.",
+                fr: "Peinture sur toile thème faune.",
+                pt: "Pintura em tela com tema de vida selvagem.",
+                ar: "لوحة قماشية بموضوع الحياة البرية.",
+                fi: "Canvas-maalaus villieläinteemalla.",
+                de: "Leinwandgemälde mit Wildtieren als Motiv."
+              }
+            },
+            {
+              // Maasai shuka
+              name: {
+                en: "Maasai shuka",
+                sw: "Shuka ya Maasai",
+                it: "Shuka Maasai",
+                es: "Shuka Maasai",
+                sv: "Maasai-shuka",
+                ja: "マサイシュカ",
+                pl: "Shuka Masajów",
+                da: "Maasai-shuka",
+                fr: "Shuka Maasai",
+                pt: "Shuka Maasai",
+                ar: "شال الماساي",
+                fi: "Maasai-shuka",
+                de: "Maasai-Shuka"
+              },
+              img: "images/safari_memories/simba_line/Maasai shuka.jpg",
+              desc: {
+                en: "Traditional Maasai shuka—authentic fabric.",
+                sw: "Shuka ya jadi ya Maasai — kitambaa halisi.",
+                it: "Shuka tradizionale Maasai — tessuto autentico.",
+                es: "Shuka tradicional Maasai — tela auténtica.",
+                sv: "Traditionell Maasai-shuka — äkta tyg.",
+                ja: "伝統的なマサイのシュカ — 本物の生地。",
+                pl: "Tradycyjny shuka Masajów — autentyczny materiał.",
+                da: "Traditionel Maasai-shuka — ægte stof.",
+                fr: "Shuka Maasai traditionnel — tissu authentique.",
+                pt: "Shuka tradicional Maasai — tecido autêntico.",
+                ar: "شال ماساي تقليدي — قماش أصلي.",
+                fi: "Perinteinen Maasai-shuka — aito kangas.",
+                de: "Traditionelle Maasai-Shuka — authentischer Stoff."
+              }
+            },
+            {
+              // Hat
+              name: {
+                en: "Hat",
+                sw: "Kofia",
+                it: "Cappello",
+                es: "Sombrero",
+                sv: "Hatt",
+                ja: "帽子",
+                pl: "Kapelusz",
+                da: "Hat",
+                fr: "Chapeau",
+                pt: "Chapéu",
+                ar: "قبعة",
+                fi: "Hattu",
+                de: "Hut"
+              },
+              img: "images/safari_memories/simba_line/Hat.jpg",
+              desc: {
+                en: "Safari hat for sun protection.",
+                sw: "Kofia ya safari kwa kujikinga na jua.",
+                it: "Cappello da safari per protezione solare.",
+                es: "Sombrero de safari para protección solar.",
+                sv: "Safari-hatt för solskydd.",
+                ja: "日よけ用のサファリハット。",
+                pl: "Kapelusz safari chroniący przed słońcem.",
+                da: "Safari-hat til solbeskyttelse.",
+                fr: "Chapeau de safari pour protection solaire.",
+                pt: "Chapéu de safári para proteção solar.",
+                ar: "قبعة سفاري للحماية من الشمس.",
+                fi: "Safar-hattu aurinkosuojaan.",
+                de: "Safari-Hut zum Sonnenschutz."
+              }
+            },
+            {
+              // Twiga carving
+              name: {
+                en: "Twiga carving",
+                sw: "Twiga carving",
+                it: "Intaglio di giraffa",
+                es: "Talla de jirafa",
+                sv: "Giraffskulptur",
+                ja: "キリンの彫刻",
+                pl: "Rzeźba żyrafy",
+                da: "Girafudskæring",
+                fr: "Sculpture girafe",
+                pt: "Entalhe de girafa",
+                ar: "نحت زرافة",
+                fi: "Kirahvi-veistos",
+                de: "Giraffen-Schnitzerei"
+              },
+              img: "images/safari_memories/simba_line/Twiga Carving.jpg",
+              desc: {
+                en: "Large twiga carving.",
+                sw: "Mchoro mkubwa wa twiga.",
+                it: "Grande intaglio di giraffa.",
+                es: "Gran talla de jirafa.",
+                sv: "Stor giraffskulptur.",
+                ja: "大きなキリンの彫刻。",
+                pl: "Duża rzeźba żyrafy.",
+                da: "Stor girafskulptur.",
+                fr: "Grande sculpture de girafe.",
+                pt: "Grande entalhe de girafa.",
+                ar: "نحت زرافة كبير.",
+                fi: "Suuri kirahvi-veistos.",
+                de: "Große Giraffen-Schnitzerei."
+              }
+            },
+            {
+              // Postcard
+              name: {
+                en: "Postcard",
+                sw: "Kadi ya posta",
+                it: "Cartolina",
+                es: "Postal",
+                sv: "Vykort",
+                ja: "ポストカード",
+                pl: "Pocztówka",
+                da: "Postkort",
+                fr: "Carte postale",
+                pt: "Postal",
+                ar: "بطاقة بريدية",
+                fi: "Postikortti",
+                de: "Postkarte"
+              },
+              img: "images/safari_memories/simba_line/Postcard.jpg",
+              desc: {
+                en: "High-quality postcard to send home.",
+                sw: "Kadi ya posta ya ubora kutuma nyumbani.",
+                it: "Cartolina di alta qualità da spedire a casa.",
+                es: "Postal de alta calidad para enviar a casa.",
+                sv: "Högkvalitativt vykort att skicka hem.",
+                ja: "家に送るための高品質のポストカード。",
+                pl: "Pocztówka wysokiej jakości do wysłania do domu.",
+                da: "Højkvalitets postkort til at sende hjem.",
+                fr: "Carte postale de haute qualité à envoyer chez vous.",
+                pt: "Postal de alta qualidade para enviar para casa.",
+                ar: "بطاقة بريدية عالية الجودة لإرسالها إلى الوطن.",
+                fi: "Laadukas postikortti lähetettäväksi kotiin.",
+                de: "Hochwertige Postkarte zum Verschicken nach Hause."
+              }
+            }
+          ]
+        },
+        twiga_line: {
+          price: 16,
+          items: [
+            {
+              // Hat
+              name: {
+                en: "Hat",
+                sw: "Kofia",
+                it: "Cappello",
+                es: "Sombrero",
+                sv: "Hatt",
+                ja: "帽子",
+                pl: "Kapelusz",
+                da: "Hat",
+                fr: "Chapeau",
+                pt: "Chapéu",
+                ar: "قبعة",
+                fi: "Hattu",
+                de: "Hut"
+              },
+              img: "images/safari_memories/twiga_line/Hat.jpg",
+              desc: {
+                en: "Safari hat.",
+                sw: "Kofia ya safari.",
+                it: "Cappello da safari.",
+                es: "Sombrero de safari.",
+                sv: "Safari-hatt.",
+                ja: "サファリハット。",
+                pl: "Kapelusz safari.",
+                da: "Safari-hat.",
+                fr: "Chapeau de safari.",
+                pt: "Chapéu de safári.",
+                ar: "قبعة سفاري.",
+                fi: "Safar-hattu.",
+                de: "Safari-Hut."
+              }
+            },
+            {
+              // Maasai shuka
+              name: {
+                en: "Maasai shuka",
+                sw: "Shuka ya Maasai",
+                it: "Shuka Maasai",
+                es: "Shuka Maasai",
+                sv: "Maasai-shuka",
+                ja: "マサイシュカ",
+                pl: "Shuka Masajów",
+                da: "Maasai-shuka",
+                fr: "Shuka Maasai",
+                pt: "Shuka Maasai",
+                ar: "شال الماساي",
+                fi: "Maasai-shuka",
+                de: "Maasai-Shuka"
+              },
+              img: "images/safari_memories/twiga_line/Maasai shuka.jpg",
+              desc: {
+                en: "Maasai shuka.",
+                sw: "Shuka ya Maasai.",
+                it: "Shuka Maasai.",
+                es: "Shuka Maasai.",
+                sv: "Maasai-shuka.",
+                ja: "マサイのシュカ。",
+                pl: "Shuka Masajów.",
+                da: "Maasai-shuka.",
+                fr: "Shuka Maasai.",
+                pt: "Shuka Maasai.",
+                ar: "شال الماساي.",
+                fi: "Maasai-shuka.",
+                de: "Maasai-Shuka."
+              }
+            },
+            {
+              // Tshirt
+              name: {
+                en: "Tshirt",
+                sw: "T-shirt",
+                it: "T-shirt",
+                es: "Camiseta",
+                sv: "T-shirt",
+                ja: "Tシャツ",
+                pl: "Koszulka",
+                da: "T-shirt",
+                fr: "T-shirt",
+                pt: "Camiseta",
+                ar: "قميص",
+                fi: "T-paita",
+                de: "T-Shirt"
+              },
+              img: "images/safari_memories/twiga_line/Tshirt.jpg",
+              desc: {
+                en: "Safari t-shirt.",
+                sw: "T-shirt ya safari.",
+                it: "T-shirt da safari.",
+                es: "Camiseta de safari.",
+                sv: "Safari-t-shirt.",
+                ja: "サファリTシャツ。",
+                pl: "Koszulka safari.",
+                da: "Safari-t-shirt.",
+                fr: "T-shirt safari.",
+                pt: "T-shirt safári.",
+                ar: "قميص سفاري.",
+                fi: "Safari-t-paita.",
+                de: "Safari-T-Shirt."
+              }
+            }
+          ]
+        },
+        nyati_line: {
+          price: 14,
+          items: [
+            {
+              // Tanzania Jersey
+              name: {
+                en: "Tanzania Jersey",
+                sw: "Jezi ya Tanzania",
+                it: "Maglia Tanzania",
+                es: "Camiseta Tanzania",
+                sv: "Tanzania-tröja",
+                ja: "タンザニアジャージー",
+                pl: "Koszulka Tanzania",
+                da: "Tanzania-trøje",
+                fr: "Maillot Tanzanie",
+                pt: "Camisola Tanzânia",
+                ar: "قميص تنزانيا",
+                fi: "Tansania-paita",
+                de: "Tansania-Trikot"
+              },
+              img: "images/safari_memories/nyati_line/Tanzania Jersey .jpg",
+              desc: {
+                en: "Sporty Tanzania jersey.",
+                sw: "Jezi ya michezo ya Tanzania.",
+                it: "Maglia sportiva Tanzania.",
+                es: "Camiseta deportiva Tanzania.",
+                sv: "Sportig Tanzania-tröja.",
+                ja: "スポーティなタンザニアジャージー。",
+                pl: "Sportowa koszulka Tanzania.",
+                da: "Sporty Tanzania-trøje.",
+                fr: "Maillot sportif Tanzanie.",
+                pt: "Camisola desportiva Tanzânia.",
+                ar: "قميص رياضي لتنزانيا.",
+                fi: "Urheilullinen Tansania-paita.",
+                de: "Sportliches Tansania-Trikot."
+              }
+            },
+            {
+              // Bracelet
+              name: {
+                en: "Bracelet",
+                sw: "Mshipi",
+                it: "Braccialetto",
+                es: "Pulsera",
+                sv: "Armband",
+                ja: "ブレスレット",
+                pl: "Bransoletka",
+                da: "Armbånd",
+                fr: "Bracelet",
+                pt: "Pulseira",
+                ar: "سوار",
+                fi: "Rannekoru",
+                de: "Armband"
+              },
+              img: "images/safari_memories/nyati_line/Bracelet.jpg",
+              desc: {
+                en: "Braided bracelet.",
+                sw: "Mshipi wa mikono uliofuma.",
+                it: "Braccialetto intrecciato.",
+                es: "Pulsera trenzada.",
+                sv: "Flätat armband.",
+                ja: "編み込みのブレスレット。",
+                pl: "Pleciona bransoletka.",
+                da: "Flettet armbånd.",
+                fr: "Bracelet tressé.",
+                pt: "Pulseira trançada.",
+                ar: "سوار مضفر.",
+                fi: "Letitetty rannekoru.",
+                de: "Geflochtenes Armband."
+              }
+            }
+          ]
+        }
+      }
+    },
+
+    maasai_heritage: {
+      title: "Maasai Heritage Box",
+      lines: {
+        simba_line: {
+          price: 26,
+          items: [
+            {
+              // Maasai shuka
+              name: {
+                en: "Maasai shuka",
+                sw: "Shuka ya Maasai",
+                it: "Shuka Maasai",
+                es: "Shuka Maasai",
+                sv: "Maasai-shuka",
+                ja: "マサイシュカ",
+                pl: "Shuka Masajów",
+                da: "Maasai-shuka",
+                fr: "Shuka Maasai",
+                pt: "Shuka Maasai",
+                ar: "شال الماساي",
+                fi: "Maasai-shuka",
+                de: "Maasai-Shuka"
+              },
+              img: "images/maasai_heritage/simba_line/Maasai shuka.jpg",
+              desc: {
+                en: "Authentic Maasai shuka cloth.",
+                sw: "Shuka ya Maasai ya asili.",
+                it: "Tessuto Shuka Maasai autentico.",
+                es: "Tela Shuka Maasai auténtica.",
+                sv: "Autentisk Maasai-shuka tyg.",
+                ja: "本物のマサイのシュカ生地。",
+                pl: "Autentyczny materiał shuka Masajów.",
+                da: "Autentisk Maasai-shuka stof.",
+                fr: "Tissu Shuka Maasai authentique.",
+                pt: "Tecido Shuka Maasai autêntico.",
+                ar: "قماش شكا الماساي الأصيل.",
+                fi: "Aito Maasai-shuka-kangas.",
+                de: "Authentischer Maasai-Shuka-Stoff."
+              }
+            },
+            {
+              // Female Modern Maasai sandals
+              name: {
+                en: "Female Modern Maasai sandals",
+                sw: "Sandali za Maasai za wanawake",
+                it: "Sandali Maasai moderne da donna",
+                es: "Sandalias Maasai modernas para mujer",
+                sv: "Moderna Maasai-sandaler för kvinnor",
+                ja: "女性用モダンマサイサンダル",
+                pl: "Nowoczesne sandały Masajek damskie",
+                da: "Moderne Maasai-sandaler til kvinder",
+                fr: "Sandales Maasai modernes pour femmes",
+                pt: "Sandálias Maasai modernas femininas",
+                ar: "صنادل ماساي حديثة للنساء",
+                fi: "Naisille modernit Maasai-sandaalit",
+                de: "Moderne Maasai-Sandalen für Damen"
+              },
+              img: "images/maasai_heritage/simba_line/Female Modern Maasai sandals.jpg",
+              desc: {
+                en: "Modern Maasai sandals for women.",
+                sw: "Sandali za kisasa za wanawake Maasai.",
+                it: "Sandali Maasai moderne per donne.",
+                es: "Sandalias Maasai modernas para mujeres.",
+                sv: "Moderna Maasai-sandaler för kvinnor.",
+                ja: "女性向けのモダンなマサイのサンダル。",
+                pl: "Nowoczesne sandały Masajek dla kobiet.",
+                da: "Moderne Maasai-sandaler til kvinder.",
+                fr: "Sandales Maasai modernes pour femmes.",
+                pt: "Sandálias Maasai modernas para mulheres.",
+                ar: "صنادل ماساي حديثة للنساء.",
+                fi: "Naisille suunnitellut modernit Maasai-sandaalit.",
+                de: "Moderne Maasai-Sandalen für Frauen."
+              }
+            },
+            {
+              // Painting
+              name: {
+                en: "Painting",
+                sw: "Mchoro",
+                it: "Dipinto",
+                es: "Pintura",
+                sv: "Målning",
+                ja: "絵画",
+                pl: "Obraz",
+                da: "Maleri",
+                fr: "Peinture",
+                pt: "Pintura",
+                ar: "لوحة",
+                fi: "Maalaus",
+                de: "Gemälde"
+              },
+              img: "images/maasai_heritage/simba_line/Painting.jpg",
+              desc: {
+                en: "Painting celebrating Maasai culture.",
+                sw: "Mchoro unaoadhimisha utamaduni wa Maasai.",
+                it: "Dipinto che celebra la cultura Maasai.",
+                es: "Pintura que celebra la cultura Maasai.",
+                sv: "Målning som hyllar Maasai-kulturen.",
+                ja: "マサイ文化を称える絵画。",
+                pl: "Obraz celebrujący kulturę Masajów.",
+                da: "Maleri, der fejrer Maasai-kulturen.",
+                fr: "Peinture célébrant la culture Masaï.",
+                pt: "Pintura celebrando a cultura Maasai.",
+                ar: "لوحة تحتفي بثقافة الماساي.",
+                fi: "Maalaus, joka juhlistaa Maasai-kulttuuria.",
+                de: "Gemälde, das die Maasai-Kultur feiert."
+              }
+            }
+          ]
+        },
+        twiga_line: {
+          price: 11,
+          items: [
+            {
+              // Bracelet
+              name: {
+                en: "Bracelet",
+                sw: "Mshipi",
+                it: "Braccialetto",
+                es: "Pulsera",
+                sv: "Armband",
+                ja: "ブレスレット",
+                pl: "Bransoletka",
+                da: "Armbånd",
+                fr: "Bracelet",
+                pt: "Pulseira",
+                ar: "سوار",
+                fi: "Rannekoru",
+                de: "Armband"
+              },
+              img: "images/maasai_heritage/twiga_line/Bracelet.jpg",
+              desc: {
+                en: "Maasai-style bracelet.",
+                sw: "Mshipi wa mtindo wa Maasai.",
+                it: "Braccialetto in stile Maasai.",
+                es: "Pulsera estilo Maasai.",
+                sv: "Armband i Maasai-stil.",
+                ja: "マサイ風のブレスレット。",
+                pl: "Bransoletka w stylu Masajów.",
+                da: "Armbånd i Maasai-stil.",
+                fr: "Bracelet de style Masaï.",
+                pt: "Pulseira estilo Maasai.",
+                ar: "سوار طراز ماساي.",
+                fi: "Maasai-tyylinen rannekoru.",
+                de: "Armband im Maasai-Stil."
+              }
+            },
+            {
+              // Kikoi
+              name: {
+                en: "Kikoi",
+                sw: "Kikoi",
+                it: "Kikoi",
+                es: "Kikoi",
+                sv: "Kikoi",
+                ja: "キコイ",
+                pl: "Kikoi",
+                da: "Kikoi",
+                fr: "Kikoi",
+                pt: "Kikoi",
+                ar: "كيكوي",
+                fi: "Kikoi",
+                de: "Kikoi"
+              },
+              img: "images/maasai_heritage/twiga_line/Kikoi.jpg",
+              desc: {
+                en: "Kikoi wrap piece.",
+                sw: "Kikoi kwa kuvalia au kutumika kama kifuniko.",
+                it: "Pezzo di tessuto kikoi da avvolgere.",
+                es: "Pieza de kikoi para envolver.",
+                sv: "Kikoi-plagg att svepa omkring sig.",
+                ja: "キコイのラップピース。",
+                pl: "Kikoi do owijania.",
+                da: "Kikoi-stykke til indpakning.",
+                fr: "Pièce de kikoi à envelopper.",
+                pt: "Pedaço de kikoi para envolver.",
+                ar: "قطعة كيكوي للتغطية أو اللف.",
+                fi: "Kikoi-kääre.",
+                de: "Kikoi-Stoff zum Wickeln."
+              }
+            }
+          ]
+        },
+        nyati_line: {
+          price: 16,
+          items: [
+            {
+              // Maasai shuka
+              name: {
+                en: "Maasai shuka",
+                sw: "Shuka ya Maasai",
+                it: "Shuka Maasai",
+                es: "Shuka Maasai",
+                sv: "Maasai-shuka",
+                ja: "マサイシュカ",
+                pl: "Shuka Masajów",
+                da: "Maasai-shuka",
+                fr: "Shuka Maasai",
+                pt: "Shuka Maasai",
+                ar: "شال الماساي",
+                fi: "Maasai-shuka",
+                de: "Maasai-Shuka"
+              },
+              img: "images/maasai_heritage/nyati_line/Maasai shuka.jpg",
+              desc: {
+                en: "Maasai shuka.",
+                sw: "Shuka ya Maasai.",
+                it: "Shuka Maasai.",
+                es: "Shuka Maasai.",
+                sv: "Maasai-shuka.",
+                ja: "マサイのシュカ。",
+                pl: "Shuka Masajów.",
+                da: "Maasai-shuka.",
+                fr: "Shuka Maasai.",
+                pt: "Shuka Maasai.",
+                ar: "شال الماساي.",
+                fi: "Maasai-shuka.",
+                de: "Maasai-Shuka."
+              }
+            },
+            {
+              // Painting
+              name: {
+                en: "Painting",
+                sw: "Mchoro",
+                it: "Dipinto",
+                es: "Pintura",
+                sv: "Målning",
+                ja: "絵画",
+                pl: "Obraz",
+                da: "Maleri",
+                fr: "Peinture",
+                pt: "Pintura",
+                ar: "لوحة",
+                fi: "Maalaus",
+                de: "Gemälde"
+              },
+              img: "images/maasai_heritage/nyati_line/Painting.jpg",
+              desc: {
+                en: "Maasai-inspired painting.",
+                sw: "Mchoro uliopigwa msukumo wa Maasai.",
+                it: "Dipinto ispirato ai Maasai.",
+                es: "Pintura inspirada en los Maasai.",
+                sv: "Målning inspirerad av Maasai.",
+                ja: "マサイにインスパイアされた絵画。",
+                pl: "Obraz inspirowany Masajami.",
+                da: "Maleri inspireret af Maasai.",
+                fr: "Peinture inspirée des Masaï.",
+                pt: "Pintura inspirada nos Maasai.",
+                ar: "لوحة مستوحاة من الماساي.",
+                fi: "Maasai-vaikutteinen maalaus.",
+                de: "Maasai-inspiriertes Gemälde."
+              }
+            }
+          ]
+        }
+      }
+    }
+  }; // END DATA
+
+  // App state
+  let selectedLanguage = localStorage.getItem('ts_lang') || null;
+  let selectedBoxKey = Object.keys(DATA)[0];
+  let selectedLineKey = 'simba_line';
+  let cart = [];
+  const VAT = 0;
+
+  // Helpers
+  function L(){ return UI[selectedLanguage] || UI.en; }
+  function formatPriceRaw(num){ const n = Math.round(Number(num)||0); return `${n}${CURRENCY_SYMBOL}`; }
+
+  function getProductName(product){
+    if(!product) return '';
+    if(product.name && product.name[selectedLanguage]) return product.name[selectedLanguage];
+    if(product.name && product.name.en) return product.name.en;
+    // fallback to first available value
+    if(product.name && typeof product.name === 'object') return Object.values(product.name)[0] || '';
+    return product.name || '';
+  }
+  function getProductDesc(product){
+    if(!product) return '';
+    if(product.desc && product.desc[selectedLanguage]) return product.desc[selectedLanguage];
+    if(product.desc && product.desc.en) return product.desc.en;
+    if(product.desc && typeof product.desc === 'object') return Object.values(product.desc)[0] || '';
+    return product.desc || '';
+  }
+
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]||m)); }
+  function escapeQuotes(s){ return String(s||'').replace(/"/g,'\"'); }
+
+  // Init
+  function init(){
+    setupLanding();
+    setupButtons();
+    document.getElementById('search').addEventListener('input', ()=>renderProducts());
+    if(selectedLanguage){
+      applyLanguageToUI();
+      document.getElementById('landing').classList.add('hidden');
+      document.getElementById('landing').setAttribute('aria-hidden','true');
+      document.getElementById('app').setAttribute('aria-hidden','false');
+      setTimeout(()=> showBoxLineGuide(), 160);
+    } else {
+      document.getElementById('landing').classList.remove('hidden');
+      document.getElementById('landing').setAttribute('aria-hidden','false');
+      document.getElementById('app').setAttribute('aria-hidden','true');
+    }
+    renderBoxList(); renderLineFilters(); renderProducts(); syncCart(); applyDirection();
+  }
+
+  // Landing
+  function setupLanding(){
+    document.querySelectorAll('.lang').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const lang = btn.dataset.lang || 'en';
+        selectedLanguage = LANGS.includes(lang) ? lang : 'en';
+        localStorage.setItem('ts_lang', selectedLanguage);
+        applyLanguageToUI();
+        fadeOutLanding();
+        startErnestTyping();
+        setTimeout(()=> showBoxLineGuide(), 360);
+        toast((UI[selectedLanguage] && UI[selectedLanguage].languageSet ? UI[selectedLanguage].languageSet : 'Language: ') + selectedLanguage.toUpperCase());
+        applyDirection();
+      });
+    });
+  }
+
+  function applyDirection(){
+    if(selectedLanguage === 'ar'){
+      document.documentElement.dir = 'rtl';
+      document.body.style.textAlign = 'right';
+    } else {
+      document.documentElement.dir = 'ltr';
+      document.body.style.textAlign = '';
+    }
+  }
+
+  function fadeOutLanding(){
+    const landing = document.getElementById('landing'); if(!landing) return;
+    landing.style.transition = 'opacity .25s ease';
+    landing.style.opacity = '0';
+    setTimeout(()=>{ landing.classList.add('hidden'); landing.setAttribute('aria-hidden','true'); document.getElementById('app').setAttribute('aria-hidden','false'); }, 260);
+  }
+
+  function showLanding(){
+    const landing = document.getElementById('landing'); landing.classList.remove('hidden'); landing.style.opacity = '1'; landing.setAttribute('aria-hidden','false'); document.getElementById('app').setAttribute('aria-hidden','true');
+    const first = document.querySelector('.lang');
+    if(first) first.focus();
+  }
+
+  function applyLanguageToUI(){
+    if(!selectedLanguage) return;
+    document.documentElement.lang = selectedLanguage;
+    const Lc = UI[selectedLanguage] || UI.en;
+    applyDirection();
+    document.getElementById('brandTitle').textContent = Lc.brand || UI.en.brand;
+    document.getElementById('openQuiz').textContent = Lc.talkErnest || UI.en.talkErnest;
+    document.getElementById('shopAnchor').textContent = Lc.shop || UI.en.shop;
+    document.getElementById('typingText').textContent = Lc.ernestIntro || UI.en.ernestIntro;
+    document.getElementById('whatsappBtn').textContent = Lc.contact || UI.en.contact;
+    document.getElementById('boxesTitle').textContent = Lc.boxesTitle || UI.en.boxesTitle;
+    document.getElementById('logoText').textContent = Lc.brand || UI.en.brand;
+    const landingIntro = document.getElementById('landingIntro'); if(landingIntro) landingIntro.textContent = Lc.welcome || UI.en.welcome;
+    document.getElementById('addLineBtn').textContent = Lc.addLine || UI.en.addLine;
+    document.getElementById('siteFooter').textContent = Lc.footer || UI.en.footer;
+    document.getElementById('cartHead').textContent = Lc.cart || UI.en.cart;
+    const searchEl = document.getElementById('search'); if(searchEl) searchEl.placeholder = Lc.searchPlaceholder || UI.en.searchPlaceholder;
+    const changeBtn = document.getElementById('changeLangBtn'); if(changeBtn) changeBtn.textContent = Lc.changeLang || UI.en.changeLang;
+    updateGuideIfPresent(); renderProducts(); renderLineFilters(); renderBoxList(); syncCart();
+  }
+
+  function startErnestTyping(){
+    const el = document.getElementById('typingText'); if(!el) return;
+    const str = (UI[selectedLanguage] && UI[selectedLanguage].ernestIntro) ? UI[selectedLanguage].ernestIntro : UI.en.ernestIntro;
+    el.textContent = '';
+    let i = 0;
+    const iv = setInterval(()=>{ i++; el.textContent = str.slice(0,i); if(i>=str.length) clearInterval(iv); }, 18);
+  }
+
+  // Guide
+  function showBoxLineGuide(){
+    const existing = document.getElementById('topGuideWrapper'); if(existing) existing.remove();
+    const wrapper = document.createElement('div'); wrapper.className='guide'; wrapper.id='topGuideWrapper';
+    const Lc = UI[selectedLanguage] || UI.en;
+    wrapper.innerHTML = `<h2 class="gold">${escapeHtml(Lc.guideTitle || UI.en.guideTitle)}</h2>
+      <div class="hint" style="margin-top:6px">${escapeHtml(Lc.guideIntro || UI.en.guideIntro)}</div>
+      <div style="margin-top:12px;font-weight:700">${escapeHtml(Lc.chooseBox || UI.en.chooseBox)}</div>
+      <div class="guide-grid" id="guideBoxGrid"></div>
+      <div id="guideLineWrap" style="margin-top:12px;display:none">
+        <div style="font-weight:700;margin-bottom:8px">${escapeHtml(Lc.chooseLine || UI.en.chooseLine)}</div>
+        <div id="guideLineGrid" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <div style="margin-top:12px"><button id="proceedToShopBtn" class="btn">${escapeHtml(Lc.goToShop || UI.en.goToShop)}</button></div>
+      </div>`;
+    const mainContent = document.getElementById('mainContent'); const shop = document.getElementById('shopSection'); mainContent.insertBefore(wrapper, shop);
+    const grid = document.getElementById('guideBoxGrid'); grid.innerHTML='';
+    Object.keys(DATA).forEach(key=>{
+      const card = document.createElement('div'); card.className='guide-card';
+      const title = (BOX_TITLES[key] && (BOX_TITLES[key][selectedLanguage] || BOX_TITLES[key].en)) ? (BOX_TITLES[key][selectedLanguage] || BOX_TITLES[key].en) : DATA[key].title;
+      card.innerHTML = `<div style="font-weight:700;color:var(--gold)">${escapeHtml(title)}</div>`;
+      card.onclick = ()=>{ document.querySelectorAll('#guideBoxGrid .guide-card').forEach(c=>c.classList.remove('active')); card.classList.add('active'); selectedBoxKey=key; selectedLineKey='simba_line'; showGuideLinesForBox(key); };
+      grid.appendChild(card);
+    });
+    document.getElementById('proceedToShopBtn').addEventListener('click', ()=>{ const Lc2 = UI[selectedLanguage] || UI.en; if(!selectedBoxKey || !selectedLineKey) return toast(Lc2.pleaseChoose || UI.en.pleaseChoose); renderBoxList(); renderLineFilters(); renderProducts(); document.getElementById('shopSection').scrollIntoView({behavior:'smooth'}); });
+  }
+
+  function showGuideLinesForBox(boxKey){
+    const wrap = document.getElementById('guideLineWrap'); wrap.style.display='block';
+    const grid = document.getElementById('guideLineGrid'); grid.innerHTML='';
+    const lines = DATA[boxKey].lines;
+    Object.keys(lines).forEach(lineKey=>{
+      const b = document.createElement('button'); b.className='btn'; b.style.borderRadius='10px';
+      const short = lineKey.indexOf('simba')!==-1 ? ((UI[selectedLanguage] && UI[selectedLanguage].lines) ? UI[selectedLanguage].lines.simba : UI.en.lines.simba) : (lineKey.indexOf('twiga')!==-1 ? ((UI[selectedLanguage] && UI[selectedLanguage].lines) ? UI[selectedLanguage].lines.twiga : UI.en.lines.twiga) : ((UI[selectedLanguage] && UI[selectedLanguage].lines) ? UI[selectedLanguage].lines.nyati : UI.en.lines.nyati));
+      b.textContent = short;
+      b.onclick = ()=>{ selectedLineKey=lineKey; document.querySelectorAll('#guideLineGrid .btn').forEach(x=>x.style.opacity='0.6'); b.style.opacity='1'; };
+      grid.appendChild(b);
+    });
+  }
+
+  function updateGuideIfPresent(){ const existing = document.getElementById('topGuideWrapper'); if(existing){ showBoxLineGuide(); } }
+
+  // Render boxes
+  function renderBoxList(){
+    const boxList = document.getElementById('boxList'); boxList.innerHTML='';
+    Object.entries(DATA).forEach(([key,box])=>{
+      const btn = document.createElement('button'); btn.type='button'; btn.className='box-item';
+      const title = (BOX_TITLES[key] && (BOX_TITLES[key][selectedLanguage] || BOX_TITLES[key].en)) ? (BOX_TITLES[key][selectedLanguage] || BOX_TITLES[key].en) : box.title;
+      const linesLabels = (UI[selectedLanguage] && UI[selectedLanguage].lines) ? (UI[selectedLanguage].lines.simba + ' / ' + UI[selectedLanguage].lines.twiga + ' / ' + UI[selectedLanguage].lines.nyati) : (UI.en.lines.simba + ' / ' + UI.en.lines.twiga + ' / ' + UI.en.lines.nyati);
+      btn.innerHTML = `<div style="font-weight:700;color:var(--gold)">${escapeHtml(title)}</div><div class="hint" style="margin-top:6px">${escapeHtml(linesLabels)}</div>`;
+      btn.onclick = ()=>{ selectedBoxKey=key; selectedLineKey='simba_line'; renderBoxList(); renderLineFilters(); renderProducts(); };
+      if(key===selectedBoxKey) btn.classList.add('active');
+      boxList.appendChild(btn);
+    });
+  }
+
+  // Render line filters & price
+  function renderLineFilters(){
+    const f = document.getElementById('lineFilters'); f.innerHTML='';
+    const lines = DATA[selectedBoxKey].lines;
+    Object.keys(lines).forEach(k=>{
+      const b = document.createElement('button'); b.type='button'; b.className='line';
+      const short = k.indexOf('simba')!==-1 ? ((UI[selectedLanguage] && UI[selectedLanguage].lines) ? UI[selectedLanguage].lines.simba : UI.en.lines.simba) : (k.indexOf('twiga')!==-1 ? ((UI[selectedLanguage] && UI[selectedLanguage].lines) ? UI[selectedLanguage].lines.twiga : UI.en.lines.twiga) : ((UI[selectedLanguage] && UI[selectedLanguage].lines) ? UI[selectedLanguage].lines.nyati : UI.en.lines.nyati));
+      b.textContent = short;
+      b.onclick = ()=>{ selectedLineKey=k; renderProducts(); renderLineFilters(); };
+      if(k===selectedLineKey) b.classList.add('active');
+      f.appendChild(b);
+    });
+    const priceEl = document.getElementById('linePrice');
+    const priceDescEl = document.getElementById('linePriceDesc');
+    const priceVal = DATA[selectedBoxKey].lines[selectedLineKey].price;
+    const lineLabel = selectedLineKey.replace('_',' ').replace('line','').toUpperCase();
+    priceEl.textContent = `${lineLabel} — ${formatPriceRaw(priceVal)}`;
+    priceDescEl.textContent = (UI[selectedLanguage] && UI[selectedLanguage].linePriceDesc) ? UI[selectedLanguage].linePriceDesc : UI.en.linePriceDesc;
+  }
+
+  // Render products
+  function renderProducts(){
+    const grid = document.getElementById('productGrid'); grid.innerHTML='';
+    const q = (document.getElementById('search').value||'').toLowerCase();
+    const products = (DATA[selectedBoxKey].lines[selectedLineKey].items||[]);
+
+    products.filter(p=>{
+      const name = (getProductName(p)||'').toLowerCase();
+      const desc = (getProductDesc(p)||'').toLowerCase();
+      return name.includes(q) || desc.includes(q);
+    }).forEach(p=>{
+      const card = document.createElement('div'); card.className='product';
+      const name = getProductName(p);
+      const desc = getProductDesc(p);
+      const imgTag = `<img src="${p.img}" alt="${escapeHtml(name)}" onerror="this.style.display='none'">`;
+      // use english fallback name for onclick matching
+      const fallbackName = (p.name && (p.name.en || Object.values(p.name)[0])) ? (p.name.en || Object.values(p.name)[0]) : '';
+      card.innerHTML = `${imgTag}<div class="meta"><div class="prod-name">${escapeHtml(name)}</div><div class="prod-desc">${escapeHtml(desc)}</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick='viewProduct("${selectedBoxKey}","${selectedLineKey}","${escapeQuotes(fallbackName)}")'>${escapeHtml((UI[selectedLanguage] && UI[selectedLanguage].view) ? UI[selectedLanguage].view : UI.en.view)}</button></div></div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  // Cart
+  function addLineToCart(boxKey,lineKey){
+    const price = DATA[boxKey].lines[lineKey].price;
+    const boxTitle = (BOX_TITLES[boxKey] && (BOX_TITLES[boxKey][selectedLanguage] || BOX_TITLES[boxKey].en)) ? (BOX_TITLES[boxKey][selectedLanguage] || BOX_TITLES[boxKey].en) : DATA[boxKey].title;
+    const lineLabel = lineKey.replace('_',' ').replace('line','').toUpperCase();
+    const itemName = `${boxTitle} — ${lineLabel}`;
+    cart.push({boxKey,lineKey,itemName,price});
+    syncCart();
+    toast((UI[selectedLanguage] && UI[selectedLanguage].added) ? UI[selectedLanguage].added : UI.en.added);
+  }
+
+  function addBoxToCart(boxKey,lineKey){
+    const boxTitle = (BOX_TITLES[boxKey] && (BOX_TITLES[boxKey][selectedLanguage] || BOX_TITLES[boxKey].en)) ? (BOX_TITLES[boxKey][selectedLanguage] || BOX_TITLES[boxKey].en) : DATA[boxKey].title;
+    const itemName = `${boxTitle} — ${lineKey.replace('_',' ').replace('line','').toUpperCase()}`;
+    const price = DATA[boxKey].lines[lineKey].price;
+    cart.push({boxKey,lineKey,itemName,price});
+    syncCart();
+    toast((UI[selectedLanguage] && UI[selectedLanguage].boxAdded) ? UI[selectedLanguage].boxAdded : UI.en.boxAdded);
+  }
+
+  function syncCart(){
+    const cartUI = document.getElementById('cartUI'); cartUI.classList.toggle('hidden', cart.length===0);
+    const items = document.getElementById('cartItems'); items.innerHTML='';
+    let total = 0;
+    cart.forEach((c,idx)=>{
+      total += c.price;
+      const row = document.createElement('div'); row.className='cart-row';
+      const boxTitleLocalized = (BOX_TITLES[c.boxKey] && (BOX_TITLES[c.boxKey][selectedLanguage] || BOX_TITLES[c.boxKey].en)) ? (BOX_TITLES[c.boxKey][selectedLanguage] || BOX_TITLES[c.boxKey].en) : DATA[c.boxKey].title;
+      row.innerHTML = `<div><div style="font-weight:700">${escapeHtml(c.itemName)}</div><div class="hint">${escapeHtml(boxTitleLocalized)}</div></div>
+        <div style="text-align:right"><div style="color:var(--gold);font-weight:700">${escapeHtml(formatPriceRaw(c.price))}</div>
+        <div style="margin-top:6px"><button class="btn" type="button" onclick="removeCart(${idx})">${escapeHtml((UI[selectedLanguage] && UI[selectedLanguage].cancel) ? UI[selectedLanguage].cancel : UI.en.cancel)}</button></div></div>`;
+      items.appendChild(row);
+    });
+    const totalRow = document.createElement('div'); totalRow.style.marginTop='8px'; totalRow.style.fontWeight='700'; totalRow.style.color='var(--gold)';
+    totalRow.textContent = `${(UI[selectedLanguage] && UI[selectedLanguage].total) ? UI[selectedLanguage].total : UI.en.total}: ${formatPriceRaw(total)} (VAT ${VAT}%)`;
+    items.appendChild(totalRow);
+  }
+
+  function removeCart(i){ cart.splice(i,1); syncCart(); }
+
+  // Modal / view product
+  function viewProduct(boxKey,lineKey,itemName){
+    const items = DATA[boxKey].lines[lineKey].items || [];
+    const item = items.find(x => {
+      const en = x.name && (x.name.en || Object.values(x.name)[0]);
+      if(!en) return false;
+      return en === itemName || (x.name && x.name[selectedLanguage] === itemName);
+    });
+    if(!item) return;
+    const modal = document.getElementById('modal'); const card = document.getElementById('modalCard');
+    const lineLabel = lineKey.replace('_',' ').replace('line','').toUpperCase();
+    const desc = getProductDesc(item);
+    const boxTitle = (BOX_TITLES[boxKey] && (BOX_TITLES[boxKey][selectedLanguage] || BOX_TITLES[boxKey].en)) ? (BOX_TITLES[boxKey][selectedLanguage] || BOX_TITLES[boxKey].en) : DATA[boxKey].title;
+    const nameLocalized = getProductName(item) || (item.name && (item.name.en || Object.values(item.name)[0])) || '';
+    card.innerHTML = `<div style="display:flex;gap:14px;flex-wrap:wrap">
+      <img src="${item.img}" style="width:300px;height:300px;object-fit:cover;border-radius:12px" onerror="this.style.display='none'"/>
+      <div style="flex:1;min-width:240px">
+        <h3 class="gold" style="margin:0">${escapeHtml(nameLocalized)}</h3>
+        <div class="hint" style="margin-top:6px">From ${escapeHtml(boxTitle)} • ${lineLabel}</div>
+        <div style="margin-top:12px;color:var(--muted)">${escapeHtml(desc)}</div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="button" onclick='addLineToCart("${boxKey}","${lineKey}")'>${escapeHtml((UI[selectedLanguage] && UI[selectedLanguage].addLine) ? UI[selectedLanguage].addLine : UI.en.addLine)}</button>
+          <button class="btn" type="button" onclick="closeModal()">${escapeHtml((UI[selectedLanguage] && UI[selectedLanguage].cancel) ? UI[selectedLanguage].cancel : UI.en.cancel)}</button>
+        </div>
+      </div>
+    </div>`;
+    openModal();
+  }
+
+  function openModal(){ document.getElementById('modal').classList.add('open'); document.getElementById('modal').onclick = e=>{ if(e.target===document.getElementById('modal')) closeModal(); }; }
+  function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+  // Checkout
+  function openCheckoutModal(){ if(cart.length===0){ toast((UI[selectedLanguage] && UI[selectedLanguage].cartEmpty) ? UI[selectedLanguage].cartEmpty : 'Cart is empty'); return; }
+    const modal = document.getElementById('modal'); const card = document.getElementById('modalCard');
+    const total = cart.reduce((s,c)=>s+c.price,0);
+    const Lc = UI[selectedLanguage] || UI.en;
+    card.innerHTML = `<h3 class="gold">${escapeHtml(Lc.checkout || 'Checkout')}</h3>
+      <div class="hint" style="margin-top:6px">${escapeHtml(Lc.total || 'Total')}: ${escapeHtml(formatPriceRaw(total))} (VAT ${VAT}%)</div>
+      <form id="checkoutForm" style="margin-top:12px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input name="name" placeholder="${escapeHtml(Lc.namePlaceholder || UI.en.namePlaceholder)}" required style="flex:1" />
+          <input name="contact" placeholder="${escapeHtml(Lc.contactPlaceholder || UI.en.contactPlaceholder)}" required style="flex:1" />
+        </div>
+        <div style="margin-top:8px"><label><input type="checkbox" id="giftCheck" /> ${escapeHtml(Lc.gift || UI.en.gift)}</label></div>
+        <div id="giftFields" style="display:none;margin-top:8px"><input name="recipient" placeholder="${escapeHtml(Lc.recipientPlaceholder || UI.en.recipientPlaceholder)}" /></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="submit">${escapeHtml(Lc.placeOrder || UI.en.placeOrder)}</button>
+          <button class="btn" type="button" onclick="closeModal()">${escapeHtml(Lc.cancel || UI.en.cancel)}</button>
+        </div>
+      </form>`;
+    openModal();
+    document.getElementById('giftCheck').addEventListener('change', (e)=>{ document.getElementById('giftFields').style.display = e.target.checked ? 'block' : 'none'; });
+    document.getElementById('checkoutForm').addEventListener('submit', (ev)=>{ ev.preventDefault(); placeOrder(new FormData(ev.target)); });
+  }
+
+  function placeOrder(formData){
+    const order = { customer: formData.get('name') || 'Anonymous', contact: formData.get('contact') || '', items: cart.slice(), total: cart.reduce((s,c)=>s+c.price,0), vat: VAT, recipient: formData.get('recipient') || null, language: selectedLanguage };
+    const Lc = UI[selectedLanguage] || UI.en;
+    const card = document.getElementById('modalCard');
+    // --- Formspree minimal POST (non-blocking) ---
+    (function(){
+      try{
+        const FORMSPREE_URL = 'https://formspree.io/f/movnebyj';
+        const payload = {
+          name: order.customer || '',
+          contact: order.contact || '',
+          recipient: order.recipient || '',
+          language: order.language || '',
+          total: order.total || 0,
+          vat: order.vat || 0,
+          items: order.items || []
+        };
+        fetch(FORMSPREE_URL, {
+          method: 'POST',
+          headers: { 'Accept':'application/json', 'Content-Type':'application/json' },
+          body: JSON.stringify(payload)
+        }).then(res=>{ if(!res.ok) console.error('Formspree HTTP', res.status, res.statusText); return res.json().catch(()=>null); })
+          .then(d=>{ console.log('Formspree result', d); })
+          .catch(err=>{ console.error('Formspree network error', err); });
+      }catch(e){ console.error('Formspree send error', e); }
+    })();
+    // --- end Formspree minimal POST ---
+
+    const thanks = Lc.thanks || UI.en.thanks; const placed = Lc.orderPlaced || UI.en.orderPlaced;
+    card.innerHTML = `<h3 class="gold">${escapeHtml(placed)}</h3>
+      <div class="hint" style="margin-top:6px">${escapeHtml(thanks)}, ${escapeHtml(order.customer)}. ${escapeHtml((selectedLanguage==='sw') ? 'Tutakufikia hivi karibuni.' : 'We shall reach out soon.')} </div>
+      <pre style="margin-top:12px;color:#cfe6ff;background:#0f1112;padding:12px;border-radius:10px;max-height:220px;overflow:auto">${escapeHtml(JSON.stringify(order,null,2))}</pre>
+      <div style="margin-top:12px"><a class="btn" href="https://wa.me/255745780988" target="_blank" rel="noopener">${escapeHtml(Lc.contact || UI.en.contact)}</a></div>`;
+    cart = []; syncCart();
+  }
+
+  // Quiz & suggestion
+  function openQuiz(){
+    const overlay = document.createElement('div'); overlay.style.position='fixed'; overlay.style.inset=0; overlay.style.background='rgba(0,0,0,0.6)'; overlay.style.display='flex'; overlay.style.alignItems='center'; overlay.style.justifyContent='center'; overlay.style.zIndex=220;
+    const card = document.createElement('div'); card.style.width='min(720px,95%)'; card.style.background='#0b0b0b'; card.style.padding='18px'; card.style.borderRadius='12px'; card.style.border='1px solid rgba(255,255,255,0.06)';
+    overlay.appendChild(card); document.body.appendChild(overlay);
+
+    const qSet = [
+      { q: (selectedLanguage==='sw' ? 'Unapenda nini zaidi?' : 'What do you like most?'), opts: [ selectedLanguage==='sw' ? 'Mapambo ya nyumbani' : 'Home decors', selectedLanguage==='sw' ? 'Safari' : 'Safari', selectedLanguage==='sw' ? 'Zawadi za Tanzania' : 'Tanzania gifts' ] },
+      { q: (selectedLanguage==='sw' ? 'Unatafuta range gani ya bei?' : 'What price range?'), opts: [ selectedLanguage==='sw' ? 'Bajeti' : 'Budget', selectedLanguage==='sw' ? 'Katikati' : 'Mid', selectedLanguage==='sw' ? 'Ya juu' : 'Premium' ] },
+      { q: (selectedLanguage==='sw' ? 'Zawadi ni kwa nani?' : 'Who is the gift for?'), opts: [ selectedLanguage==='sw' ? 'Mimi mwenyewe' : 'Myself', selectedLanguage==='sw' ? 'Familia' : 'Family', selectedLanguage==='sw' ? 'Rafiki/Mtu mwingine' : 'Friend/Stranger' ] }
+    ];
+
+    let answers = []; let idx = 0;
+    function show(){
+      const current = qSet[idx];
+      card.innerHTML = `<h3 class="gold" style="margin:0 0 8px 0">Ernest</h3><p class="hint" style="margin:0 0 12px 0">${escapeHtml((UI[selectedLanguage] && UI[selectedLanguage].ernestIntro) ? UI[selectedLanguage].ernestIntro : UI.en.ernestIntro)}</p><h4 style="margin-top:6px">${escapeHtml(current.q)}</h4>`;
+      current.opts.forEach(opt=>{
+        const b = document.createElement('button'); b.type='button'; b.className='btn'; b.style.display='block'; b.style.width='100%'; b.style.marginTop='10px'; b.textContent = opt;
+        b.onclick = ()=>{ answers.push(opt); idx++; if(idx < qSet.length) show(); else { document.body.removeChild(overlay); suggestBox(answers); } };
+        card.appendChild(b);
+      });
+    }
+    show();
+  }
+
+  function suggestBox(answers){
+    let boxKey = 'african_home_elegance';
+    if((answers[0]||'').toLowerCase().includes('safari')) boxKey='safari_memories';
+    if((answers[0]||'').toLowerCase().includes('tanzania')) boxKey='karibu_tanzania_memories';
+    if((answers[2]||'').toLowerCase().includes('friend') || (answers[2]||'').toLowerCase().includes('rafiki')) boxKey='maasai_heritage';
+    const line = ((answers[1]||'').toLowerCase().includes('premium') || (answers[1]||'').toLowerCase().includes('ya juu')) ? 'simba_line'
+               : ((answers[1]||'').toLowerCase().includes('mid') || (answers[1]||'').toLowerCase().includes('katikati')) ? 'twiga_line'
+               : 'nyati_line';
+
+    const area = document.getElementById('suggestionArea'); area.innerHTML = '';
+    const hero = document.createElement('div'); hero.className='suggestion';
+    const box = DATA[boxKey];
+    hero.innerHTML = `<h2 class="gold" style="margin:0">${escapeHtml((BOX_TITLES[boxKey] && (BOX_TITLES[boxKey][selectedLanguage] || BOX_TITLES[boxKey].en)) ? (BOX_TITLES[boxKey][selectedLanguage] || BOX_TITLES[boxKey].en) : box.title)} — ${line.replace('_',' ').replace('line','').toUpperCase()}</h2>
+      <div class="hint" style="margin-top:6px">Price: ${formatPriceRaw(box.lines[line].price)}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:12px">
+        ${box.lines[line].items.map(i=>`<div style="text-align:center;border-radius:8px;padding:8px;background:#0f1213;border:1px solid rgba(255,255,255,0.06)"><img src="${i.img}" style="width:100%;height:90px;object-fit:cover;border-radius:8px" onerror="this.style.opacity=.3"/><div style="margin-top:6px;font-size:13px" class="hint">${escapeHtml(getProductName(i) || (i.name && i.name.en))}</div></div>`).join('')}
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" type="button" onclick='addBoxToCart("${boxKey}","${line}")'>${escapeHtml((UI[selectedLanguage] && UI[selectedLanguage].addLine) ? UI[selectedLanguage].addLine : UI.en.addLine)}</button>
+        <button class="btn" type="button" onclick="document.getElementById('suggestionArea').innerHTML=''">${escapeHtml((UI[selectedLanguage] && UI[selectedLanguage].skip) ? UI[selectedLanguage].skip : UI.en.skip)}</button>
+      </div>`;
+    area.appendChild(hero);
+    window.scrollTo({ top: area.offsetTop, behavior: 'smooth' });
+  }
+
+  // Toast
+  function toast(msg){ const el = document.createElement('div'); el.style.position='fixed'; el.style.left='50%'; el.style.bottom='22px'; el.style.transform='translateX(-50%)'; el.style.background='#0f1112'; el.style.padding='10px 14px'; el.style.borderRadius='10px'; el.style.boxShadow='0 8px 30px rgba(0,0,0,0.6)'; el.style.zIndex=400; el.style.color='var(--gold)'; el.textContent = msg; document.body.appendChild(el); setTimeout(()=> el.style.opacity = '0', 1700); setTimeout(()=> el.remove(), 2200); }
+
+  // Buttons
+  function setupButtons(){
+    document.getElementById('clearCart').addEventListener('click', ()=>{ cart=[]; syncCart(); });
+    document.getElementById('checkoutBtn').addEventListener('click', ()=> openCheckoutModal());
+    document.getElementById('openQuiz').addEventListener('click', ()=> openQuiz());
+    document.getElementById('shopAnchor').addEventListener('click', ()=> { document.getElementById('shopSection').scrollIntoView({behavior:'smooth'}); });
+    document.getElementById('addLineBtn').addEventListener('click', ()=> addLineToCart(selectedBoxKey, selectedLineKey));
+    const changeBtn = document.getElementById('changeLangBtn');
+    if(changeBtn){ changeBtn.addEventListener('click', ()=>{ showLanding(); }); }
+  }
+
+  // Start
+  init();
+
+  </script>
+
+</body>
+</html>                         
+<script>
+  document.querySelectorAll('.lang').forEach(button => {
+    button.addEventListener('click', (event) => {
+      const selectedLang = event.target.getAttribute('data-lang');
+      localStorage.setItem('selectedLanguage', selectedLang);
+      document.getElementById('landing').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+    });
+  });
+
+  // Check if a language is selected in local storage, if yes, show the main content
+  const selectedLanguage = localStorage.getItem('selectedLanguage');
+  if (selectedLanguage) {
+    document.getElementById('landing').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+  }
+</script>
